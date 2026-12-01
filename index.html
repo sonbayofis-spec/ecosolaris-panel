@@ -1082,8 +1082,8 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   if(EMBED)useData(fromEmbed(EMBED),false,EMBED.fetched);
   load();loadAcc();loadTrk();loadPrices();loadRopex();
   setInterval(load,60*60*1000);
-  // Çevrimdışı kabuk (sw.js): ağ yokken son görülen sayfa ve veri açılır.
-  if(typeof navigator!=="undefined"&&navigator.serviceWorker&&typeof location!=="undefined"&&(location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
+  // Eski çevrimdışı önbellek kaldırıldı: tarayıcıda kalmış kayıt varsa sil.
+  try{if(typeof navigator!=="undefined"&&navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}catch(e){}
   var LASTP=Date.now();function refreshFiles(){LASTP=Date.now();loadBess();loadPrices();loadRopex()}
   setInterval(refreshFiles,10*60*1000);
   setInterval(function(){if(!D)return;var o=NOW;findNow();if(o!==NOW){if(sel===o)sel=NOW;renderAll()}},60*1000);
