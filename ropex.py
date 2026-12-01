@@ -14,7 +14,7 @@ aralıklarından oluşur (saat dilimi geçişlerinde 23/25 saat; iki taraf aynı
 ROPEX yaklaşık 13:00 CET'te (≈14:00 Moldova) açıklanır; yani OPEM teklif kapanışından (09:30) ve sözleşmedeki bildirim
 saatinden (10:00) sonra. Henüz yayınlanmamış gün boş yanıt döner ve hata sayılmaz.
 """
-import csv, io, json, os, sys, urllib.request
+import csv, http.cookiejar, io, json, os, sys, urllib.error, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -51,11 +51,36 @@ def parse_csv(txt):
     return vals if 23 <= len(vals) <= 25 else None
 
 
+PAGE = "https://www.opcom.ro/grafice-ip-raportPIP-si-volumTranzactionat/en"
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "text/csv,text/plain,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": PAGE,
+}
+_OPENER = None
+
+
+def opener():
+    """Çerez tutan tek oturum: önce sayfa açılır, dışa aktarım sonra istenir."""
+    global _OPENER
+    if _OPENER is None:
+        _OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        try:
+            _OPENER.open(urllib.request.Request(PAGE, headers={**HEADERS, "Accept": "text/html,*/*;q=0.8"}), timeout=60).read()
+        except Exception as e:
+            print(f"OPCOM sayfası açılamadı: {e}", file=sys.stderr)
+    return _OPENER
+
+
 def fetch_day(d):
     """OPCOM'dan CET teslim günü `d` için saatlik fiyatlar (EUR/MWh) ya da None (yayınlanmamış / okunamadı)."""
     try:
-        req = urllib.request.Request(URL.format(d=d), headers={"User-Agent": "ecosolaris-panel"})
-        txt = urllib.request.urlopen(req, timeout=60).read().decode("utf-8-sig")
+        req = urllib.request.Request(URL.format(d=d), headers=HEADERS)
+        txt = opener().open(req, timeout=60).read().decode("utf-8-sig")
+    except urllib.error.HTTPError as e:
+        print(f"ROPEX alınamadı ({d}): HTTP {e.code} {e.reason} · sunucu: {e.headers.get('Server')} · tür: {e.headers.get('Content-Type')}", file=sys.stderr)
+        return None
     except Exception as e:
         print(f"ROPEX alınamadı ({d}): {e}", file=sys.stderr)
         return None
