@@ -10,6 +10,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: write
+
 jobs:
   rapor:
     runs-on: ubuntu-latest
@@ -25,6 +28,12 @@ jobs:
           path: .cache
           key: open-meteo-${{ github.run_id }}
           restore-keys: open-meteo-
+      # ROPEX (OPCOM) fiyatlarını da saatlik tetikleme yenilesin: ropex.yml'in kendi zamanlayıcısı güvenilir değil (1.12.2026'da hiç çalışmadı).
+      # Başarısız olursa rapor etkilenmez; sorun data_alerts.py'de uyarı olarak görünür.
+      - name: ROPEX fiyatlarını yenile
+        if: ${{ !inputs.test_uyari }}
+        continue-on-error: true
+        run: python ropex.py
       - name: Raporu gönder
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -32,3 +41,17 @@ jobs:
           PRICE_LEI: ${{ vars.PRICE_LEI }}
           TEST_ALERT: ${{ inputs.test_uyari }}
         run: python telegram_report.py
+      # Yarının fiyatı ya da BESS planı beklenen saatte yoksa ilk alıcıya günde bir uyarı (data_alerts.py). Rapor başarısız olsa da çalışır.
+      - name: Veri uyarılarını kontrol et
+        if: ${{ !inputs.test_uyari && always() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python data_alerts.py
+      - name: Uyarı kaydını sakla
+        if: ${{ !inputs.test_uyari && always() }}
+        run: |
+          git config user.name "ecosolaris-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data/alerts data/ropex ropex.json; do [ -e "$f" ] && git add -A "$f"; done; true
+          git diff --staged --quiet || (git commit -m "Veri uyarıları ve ROPEX" && git pull --rebase && git push)
