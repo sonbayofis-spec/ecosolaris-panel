@@ -746,7 +746,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   }
   function table(){
     var d=DAYS[dayIdx];if(!d)return;var h="";
-    $("t-title").textContent=t("t_title",{d:dayLong(d.idx[0])});
+    $("t-title").textContent=t("t_title",{d:(function(i){var p=parseT(T[i]);var M={tr:["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],en:["January","February","March","April","May","June","July","August","September","October","November","December"],ro:["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"]};return L().dfull[wd(T[i])]+", "+p.d+" "+((M[LANG]||L().mon)[p.mo])})(d.idx[0])});
     d.idx.forEach(function(i){
       h+='<tr tabindex="0" data-i="'+i+'"'+(i===sel?' class="sel"':'')+'><td>'+hh(i)+(i===NOW?" ◂":"")+'</td><td class="e">'+fmt(C.e.hub[i],1)+'</td><td class="i">'+(C.i?fmt(C.i.hub[i],1):"–")+'</td><td class="g">'+(C.g?fmt(C.g.hub[i],1):"–")+'</td><td>'+fmt(C.e.rew[i],1)+' m/s</td><td>'+fmt(C.e.kw[i],0)+'</td>'+(SHOWLEI?'<td>'+fmt(C.e.kw[i]*CFG.net*price,0)+'</td>':'')+'<td>'+compass(C.e.dir[i])+' '+Math.round(C.e.dir[i])+'°</td><td>'+(C.e.temp[i]!=null?fmt(C.e.temp[i],0)+' °C':'–')+'</td><td'+(C.e.prec[i]>=0.1?' class="wet"':'')+'>'+(C.e.prec[i]!=null?fmt(Math.max(0,C.e.prec[i]),1)+' mm':'–')+'</td></tr>';
     });
