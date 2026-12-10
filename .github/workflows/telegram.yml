@@ -34,6 +34,11 @@ jobs:
         if: ${{ !inputs.test_uyari }}
         continue-on-error: true
         run: python ropex.py
+      # Moldelectrica anlık rüzgâr/güneş (ülke toplamı) saatlik arşive; yalnızca dahili analiz için (grid_log.py). Hata raporu etkilemez.
+      - name: Ülke rüzgâr üretimini kaydet
+        if: ${{ !inputs.test_uyari }}
+        continue-on-error: true
+        run: python grid_log.py
       - name: Raporu gönder
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -53,5 +58,5 @@ jobs:
         run: |
           git config user.name "ecosolaris-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in data/alerts data/ropex ropex.json; do [ -e "$f" ] && git add -A "$f"; done; true
+          for f in data/alerts data/ropex ropex.json data/grid; do [ -e "$f" ] && git add -A "$f"; done; true
           git diff --staged --quiet || (git commit -m "Veri uyarıları ve ROPEX" && git pull --rebase && git push)
