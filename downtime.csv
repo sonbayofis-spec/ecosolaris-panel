@@ -1,0 +1,6 @@
+# Duruş ve bakım kaydı. Türbin durduğunda ya da kısıtlandığında bir satır ekleyin.
+# baslangic,bitis = yerel saat (Moldova), GG.AA.YYYY SS:DD ya da YYYY-AA-GG SS:DD. neden = serbest metin.
+# Bu saatler tahmin ↔ gerçek karşılaştırmasından ve saha katsayısı kalibrasyonundan çıkarılır;
+# kayıtlı tahmine göre kaçan üretim panelde gösterilir. Saatin bir kısmı bile duruştaysa o saat çıkarılır.
+# Örnek:  2027-01-14 08:00,2027-01-14 15:30,Yıllık bakım (Vestas)
+baslangic,bitis,neden
