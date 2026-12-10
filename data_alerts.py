@@ -12,6 +12,8 @@ import json, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import mdtime
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(ROOT, "data", "alerts", "sent.json")
 KEEP_DAYS = 8
@@ -27,7 +29,7 @@ def load(name, root=ROOT):
 
 def has_day(obj, day):
     d = (obj or {}).get("days", {}).get(day)
-    return bool(d) and len(d) == 24
+    return bool(d) and len(d) == mdtime.hours_in_day(day)
 
 
 def due(now, prices, ropex, bess, sent):

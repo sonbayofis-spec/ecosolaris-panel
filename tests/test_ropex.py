@@ -80,13 +80,16 @@ class MappingTest(unittest.TestCase):
         self.put(date(2026, 11, 10), [1.0] * 24)
         self.assertIsNone(ropex.local_day(date(2026, 11, 10), self.dir))  # 9 Kasım yok → saat 0 bilinmiyor
 
-    def test_dst_days_skipped(self):
-        for k in (24, 25, 26):
-            self.put(date(2026, 10, k), [1.0] * (25 if k == 25 else 24))
-        self.assertIsNone(ropex.local_day(date(2026, 10, 25), self.dir))  # 25 saatlik gün
-        for k in (27, 28, 29):
-            self.put(date(2027, 3, k), [1.0] * (23 if k == 28 else 24))
-        self.assertIsNone(ropex.local_day(date(2027, 3, 28), self.dir))  # 23 saatlik gün
+    def test_dst_days_mapped_to_real_hours(self):
+        # Yaz saati günleri atlanmaz: Moldova gününün gerçek saatleri kadar değer, UTC üzerinden doğru aralığa eşlenir.
+        for k, n in ((24, 24), (25, 25), (26, 24)):
+            self.put(date(2026, 10, k), [100 * (k - 23) + i for i in range(n)])
+        p = ropex.local_day(date(2026, 10, 25), self.dir)  # 25 saatlik gün
+        self.assertEqual(p, [123] + [200 + i for i in range(24)])
+        for k, n in ((27, 24), (28, 23), (29, 24)):
+            self.put(date(2027, 3, k), [100 * (k - 26) + i for i in range(n)])
+        p = ropex.local_day(date(2027, 3, 28), self.dir)  # 23 saatlik gün
+        self.assertEqual(p, [123] + [200 + i for i in range(22)])
 
     def test_day_after_dst_uses_25_hour_neighbour(self):
         # 26 Ekim'in 00:00 saati, 25 Ekim CET gününün 25. değil 24. saatine (23:00–24:00 CET) denk gelir

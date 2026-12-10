@@ -9,6 +9,7 @@ import json, os, sys, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import mdtime
 import telegram_report as tr
 
 TZ = ZoneInfo("Europe/Chisinau")
@@ -23,11 +24,11 @@ def main():
         print(f"{delivery} için kayıt zaten var, değiştirilmedi.")
         return 0
     req = urllib.request.Request(tr.URL, headers={"User-Agent": "ecosolaris-panel"})
-    h = tr.fetch_json(req, timeout=60)["hourly"]
+    h = tr.fetch_hourly(req, timeout=60)  # etiketler gerçek Moldova saati (yaz saati günü 23/25 saat)
     tr.validate_hourly(h)
-    idx = [i for i, s in enumerate(h["time"]) if s.startswith(delivery)]
-    if len(idx) < 23:
-        print(f"{delivery} için yeterli saat yok ({len(idx)}), kayıt yazılmadı.")
+    idx = mdtime.day_index(h["time"], delivery)
+    if len(idx) != mdtime.hours_in_day(delivery):
+        print(f"{delivery} için yeterli saat yok ({len(idx)}/{mdtime.hours_in_day(delivery)}), kayıt yazılmadı.")
         return 1
     # OPEM PZU teklifleri 09:30'da kapanır; bu saatten sonra alınan kayıt "geç" işaretlenir (takipte ayrı sayılır).
     late = now.hour * 60 + now.minute >= 9 * 60 + 30

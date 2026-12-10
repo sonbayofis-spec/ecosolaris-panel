@@ -22,6 +22,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from margin import SPREAD_EUR, eur_mdl, spread_mdl
+import mdtime
 
 URL = ("https://api.open-meteo.com/v1/forecast?latitude=46.8932&longitude=28.6946"
        "&hourly=wind_speed_10m,wind_speed_80m,wind_speed_100m,wind_speed_120m,wind_speed_180m,wind_direction_100m,temperature_2m"
@@ -248,12 +249,21 @@ def fetch_json(url, timeout=30, tries=6, wait=45):
         time.sleep(wait)
 
 
+def fetch_hourly(url, **kw):
+    """Open-Meteo saatlik verisi; zaman etiketleri gerçek Moldova saatine çevrilmiş (yaz saati geçişi, bkz. mdtime)."""
+    d = fetch_json(url, **kw)
+    h = d["hourly"]
+    if "utc_offset_seconds" in d:
+        h["time"] = mdtime.relabel(h["time"], d["utc_offset_seconds"])
+    return h
+
+
 def load_forecast(now, path=CACHE):
     """(saatlik veri, kayıt_saati | None). Canlı veri alınırsa önbelleğe yazar ve (h, None) döner.
     Kaynak yanıt vermezse (Open-Meteo, GitHub'ın paylaşılan IP'lerine sık sık 429 veriyor) en çok CACHE_MAX_H saatlik
     son başarılı kaydı kullanır ve kaydın saatini döndürür; o da yoksa hatayı yükseltir."""
     try:
-        h = fetch_json(URL, tries=4, wait=30)["hourly"]
+        h = fetch_hourly(URL, tries=4, wait=30)
         validate_hourly(h)
     except Exception as e:
         try:
@@ -280,7 +290,7 @@ def load_forecast(now, path=CACHE):
 
 def ensemble_quantiles(now):
     """ECMWF'in 51 üyesi aynı hesaptan geçirilir; önümüzdeki 24 saatin üretiminde P10/P50/P90 (MWh). Paneldeki ile aynı yöntem."""
-    h = fetch_json(ENS_URL, timeout=60, tries=2)["hourly"]
+    h = fetch_hourly(ENS_URL, timeout=60, tries=2)
     t = h["time"]
     key = now.strftime("%Y-%m-%dT%H:00")
     if key not in t:
@@ -329,15 +339,13 @@ def opem_today(h, now):
     days = json.load(open(path, encoding="utf-8")).get("days", {})
     day = now.strftime("%Y-%m-%d")
     pr = days.get(day)
-    if not pr or len(pr) != 24:
-        return None
-    t = h["time"]
-    idx = [j for j, x in enumerate(t) if x[:10] == day]
-    if len(idx) != 24:
+    n = mdtime.hours_in_day(day)  # 23/24/25: fiyat ve tahmin günün gerçek saatleriyle sırayla eşlenir
+    idx = mdtime.day_index(h["time"], day)
+    if not pr or len(pr) != n or len(idx) != n:
         return None
     _, kw = compute(h, MODELS["e"])
     m = spread_mdl()  # trader payı OPEM'den düşülür (sözleşme Ek 4)
-    mdl = sum(kw[j] / 1000 * NET * (pr[int(t[j][11:13])] - m) for j in idx)
+    mdl = sum(kw[j] / 1000 * NET * (pr[k] - m) for k, j in enumerate(idx))
     e = sum(kw[j] for j in idx) / 1000 * NET
     return {"opem_lei": mdl, "opem_avg": mdl / (e * 1000) if e > 0 else None}
 
@@ -349,15 +357,13 @@ def ropex_today(h, now, root=None):
     days = json.load(open(path, encoding="utf-8")).get("days", {})
     day = now.strftime("%Y-%m-%d")
     pr = days.get(day)
-    if not pr or len(pr) != 24:
-        return None
-    t = h["time"]
-    idx = [j for j, x in enumerate(t) if x[:10] == day]
-    if len(idx) != 24:
+    n = mdtime.hours_in_day(day)
+    idx = mdtime.day_index(h["time"], day)
+    if not pr or len(pr) != n or len(idx) != n:
         return None
     _, kw = compute(h, MODELS["e"])
     fx = eur_mdl()
-    mdl = sum(kw[j] / 1000 * NET * (pr[int(t[j][11:13])] - SPREAD_EUR) * fx for j in idx)
+    mdl = sum(kw[j] / 1000 * NET * (pr[k] - SPREAD_EUR) * fx for k, j in enumerate(idx))
     e = sum(kw[j] for j in idx) / 1000 * NET
     return {"ropex_lei": mdl, "ropex_avg": mdl / (e * 1000) if e > 0 else None}
 
@@ -691,7 +697,7 @@ def main():
     if not token or not chats:
         print(message(s, now, "tr"))
         try:
-            wx = fetch_json(WX_URL, tries=2)["hourly"]
+            wx = fetch_hourly(WX_URL, tries=2)
             for _, m, _spec in alert_messages(alerts(h, wx, now), now, "tr"):
                 print("\n" + m)
         except Exception as e:
@@ -699,7 +705,7 @@ def main():
         print("TELEGRAM_BOT_TOKEN veya TELEGRAM_CHAT_ID eksik; mesaj gönderilmedi.", file=sys.stderr)
         return 1
     try:
-        wx = fetch_json(WX_URL, tries=2)["hourly"]
+        wx = fetch_hourly(WX_URL, tries=2)
         al = alerts(h, wx, now)
     except Exception as e:  # uyarılar ana raporu asla durdurmasın
         print("Uyarı verisi alınamadı:", e, file=sys.stderr)

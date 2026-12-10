@@ -10,13 +10,15 @@ Kaynak: OPCOM'un kendi dışa aktarımı, saatlik (PT60) CSV. Teslim günü CET'
 aralıklarından oluşur (saat dilimi geçişlerinde 23/25 saat; iki taraf aynı gece geçer). Bu eşleme UTC üzerinden yapılır.
 
 Çıktı: data/ropex/YYYY-MM-DD.json (CET teslim günü, EUR/MWh, 23–25 değer) ve panelin okuduğu ropex.json
-(Moldova günü → 24 değer; 23/25 saatlik günler `prices.py` gibi atlanır).
+(Moldova günü → günün gerçek saatleri kadar değer: 24, yaz saati günlerinde 23/25; bkz. mdtime).
 ROPEX yaklaşık 13:00 CET'te (≈14:00 Moldova) açıklanır; yani OPEM teklif kapanışından (09:30) ve sözleşmedeki bildirim
 saatinden (10:00) sonra. Henüz yayınlanmamış gün boş yanıt döner ve hata sayılmaz.
 """
 import csv, http.cookiejar, io, json, os, sys, urllib.error, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+
+import mdtime
 
 URL = "https://www.opcom.ro/rapoarte-pzu-raportPIP-export-csv/{d:%d}/{d:%m}/{d:%Y}/en?resolution=60"
 CET = ZoneInfo("Europe/Berlin")
@@ -106,18 +108,16 @@ def utc_hours(d, vals):
 
 
 def local_day(d, ddir=DIR):
-    """Moldova günü `d` için 24 saatlik fiyat (EUR/MWh) ya da None: veri eksikse ya da gün 23/25 saatliyse."""
+    """Moldova günü `d` için saatlik fiyat (EUR/MWh; günün gerçek saatleri sırayla, 23/24/25 değer) ya da None: veri eksikse."""
     t0 = datetime(d.year, d.month, d.day, tzinfo=MD).astimezone(timezone.utc)
-    t1 = datetime((d + timedelta(days=1)).year, (d + timedelta(days=1)).month, (d + timedelta(days=1)).day, tzinfo=MD).astimezone(timezone.utc)
-    if round((t1 - t0).total_seconds() / 3600) != 24:
-        return None
+    n = mdtime.hours_in_day(d)
     pool = {}
     for k in (-1, 0, 1):
         dd = d + timedelta(days=k)
         v = load_day(dd, ddir)
         if v:
             pool.update(utc_hours(dd, v))
-    out = [pool.get(int(t0.timestamp()) + 3600 * h) for h in range(24)]
+    out = [pool.get(int(t0.timestamp()) + 3600 * h) for h in range(n)]
     return out if all(x is not None for x in out) else None
 
 
