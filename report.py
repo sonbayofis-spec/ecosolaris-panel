@@ -32,7 +32,8 @@ L = {
   sub="Vestas V90-2.0 MW, göbek 105 m, Pojăreni (Moldova). Hazırlanma: {d}",
   inputs="Girdiler (sarı hücreleri değiştirebilirsiniz)", price="Satış fiyatı (lei/kWh)", fx="EUR/MDL kuru",
   lt="Uzun dönem yıllık üretim (25 yıllık rüzgâr verisi)", c_case="Durum", c_mwh="MWh/yıl", c_cf="Kapasite faktörü",
-  c_lei="Gelir (lei/yıl)", c_eur="Gelir (EUR/yıl)", c_mean="Açıklama",
+  c_lei="Gelir, satış fiyatıyla (lei/yıl)", c_eur="Gelir, satış fiyatıyla (EUR/yıl)", c_opem="Gelir, OPEM fiyatıyla (lei/yıl)",
+  opem_in="OPEM net ortalama (lei/kWh)", opem_n="Kayıtlı {n} günün ({a}–{b}) üretim ağırlıklı OPEM fiyatı, trader payı düşülmüş. Yalnızca bu dönemi kapsar, tam yılın ortalaması değildir.", c_mean="Açıklama",
   p50="P50 (beklenen)", p50_d="Ortalama yıl; yılların yarısı bunun üstünde",
   p90_10="P90 (10 yıl ortalaması)", p90_10d="10 yılın ortalamasının %90 olasılıkla aşacağı değer",
   p90_1="P90 (tek yıl)", p90_1d="Kötü rüzgâr yılı; 10 yılda 1 bunun altına iner",
@@ -67,7 +68,8 @@ L = {
   sub="Vestas V90-2.0 MW, hub 105 m, Pojăreni (Moldova). Prepared: {d}",
   inputs="Inputs (you can change the yellow cells)", price="Sales price (lei/kWh)", fx="EUR/MDL rate",
   lt="Long-term annual production (25 years of wind data)", c_case="Case", c_mwh="MWh/year", c_cf="Capacity factor",
-  c_lei="Revenue (lei/year)", c_eur="Revenue (EUR/year)", c_mean="Meaning",
+  c_lei="Revenue at sales price (lei/year)", c_eur="Revenue at sales price (EUR/year)", c_opem="Revenue at OPEM prices (lei/year)",
+  opem_in="OPEM net average (lei/kWh)", opem_n="Production-weighted OPEM price over {n} logged days ({a}–{b}), net of the trader fee. Covers only this period, not a full-year average.", c_mean="Meaning",
   p50="P50 (expected)", p50_d="Average year; half of the years are above it",
   p90_10="P90 (10-year average)", p90_10d="Exceeded by the 10-year average with 90% probability",
   p90_1="P90 (single year)", p90_1d="Poor wind year; 1 year in 10 falls below it",
@@ -102,7 +104,8 @@ L = {
   sub="Vestas V90-2.0 MW, butuc 105 m, Pojăreni (Moldova). Întocmit: {d}",
   inputs="Date de intrare (puteți modifica celulele galbene)", price="Preț de vânzare (lei/kWh)", fx="Curs EUR/MDL",
   lt="Producție anuală pe termen lung (25 de ani de date de vânt)", c_case="Caz", c_mwh="MWh/an", c_cf="Factor de capacitate",
-  c_lei="Venit (lei/an)", c_eur="Venit (EUR/an)", c_mean="Semnificație",
+  c_lei="Venit la prețul de vânzare (lei/an)", c_eur="Venit la prețul de vânzare (EUR/an)", c_opem="Venit la prețurile OPEM (lei/an)",
+  opem_in="Medie netă OPEM (lei/kWh)", opem_n="Prețul OPEM ponderat cu producția pe {n} zile înregistrate ({a}–{b}), după comisionul traderului. Acoperă doar această perioadă, nu media unui an întreg.", c_mean="Semnificație",
   p50="P50 (așteptat)", p50_d="An mediu; jumătate din ani sunt peste",
   p90_10="P90 (media pe 10 ani)", p90_10d="Depășit de media pe 10 ani cu probabilitate de 90%",
   p90_1="P90 (un singur an)", p90_1d="An slab de vânt; 1 an din 10 scade sub",
@@ -176,6 +179,10 @@ def market_days():
     return out, fx
 
 
+def fmt_d(iso):
+    return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}"
+
+
 def hdr(ws, row, labels, col=1):
     for i, s in enumerate(labels):
         c = ws.cell(row=row, column=col + i, value=s)
@@ -183,7 +190,7 @@ def hdr(ws, row, labels, col=1):
         c.fill = PatternFill("solid", fgColor=NAVY)
         c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         c.border = BOX
-    ws.row_dimensions[row].height = 30
+    ws.row_dimensions[row].height = 46
 
 
 def cell(ws, row, col, v, fmt=None, bold=False, fill=None):
@@ -212,48 +219,58 @@ def build(lang, A, days, fx):
         ws.sheet_view.showGridLines = False
     now = datetime.now(ZoneInfo("Europe/Chisinau")).strftime("%d.%m.%Y")
     S = f"'{t['sheets'][0]}'"
-    PRICE, FX = f"{S}!$C$5", f"{S}!$C$6"
+    PRICE, FX, OPEM = f"{S}!$C$5", f"{S}!$C$6", f"{S}!$C$7"
+    od = [d for d in days if d["on"] is not None and d["mwh"] > 0]
+    opem_avg = sum(d["on"] for d in od) / (sum(d["mwh"] for d in od) * 1000) if od else None
 
     # ---- 1. Özet ----
     ws = s1
     ws["A1"] = t["title"]; ws["A1"].font = Font(bold=True, size=15, color=NAVY)
     ws["A2"] = t["sub"].format(d=now); ws["A2"].font = Font(italic=True, color="555555")
     ws["A4"] = t["inputs"]; ws["A4"].font = Font(bold=True)
-    for r, (lab, v, fm) in enumerate([(t["price"], PRICE_DEFAULT, F_2), (t["fx"], round(fx, 4), "0.0000")], 5):
+    for r, (lab, v, fm) in enumerate([(t["price"], PRICE_DEFAULT, F_2), (t["fx"], round(fx, 4), "0.0000"),
+                                      (t["opem_in"], round(opem_avg, 3) if opem_avg else None, F_2)], 5):
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
         cell(ws, r, 1, lab)
         cell(ws, r, 3, v, fm, bold=True, fill=YELLOW)
-    ws["A8"] = t["lt"]; ws["A8"].font = Font(bold=True, size=12, color=NAVY)
-    hdr(ws, 9, [t["c_case"], t["c_mwh"], t["c_cf"], t["c_lei"], t["c_eur"], t["c_mean"]])
+    if od:
+        ws.merge_cells(start_row=7, start_column=4, end_row=7, end_column=7)
+        c = ws.cell(row=7, column=4, value=t["opem_n"].format(n=len(od), a=fmt_d(od[0]["date"]), b=fmt_d(od[-1]["date"])))
+        c.font = Font(italic=True, size=9, color="555555"); c.alignment = Alignment(wrap_text=True, vertical="center")
+        ws.row_dimensions[7].height = 28
+    ws["A9"] = t["lt"]; ws["A9"].font = Font(bold=True, size=12, color=NAVY)
+    hdr(ws, 10, [t["c_case"], t["c_mwh"], t["c_cf"], t["c_lei"], t["c_eur"], t["c_opem"], t["c_mean"]])
     sc = A["scenarios"]
     rows = [(t["p50"], A["p50"], t["p50_d"], True), (t["p90_10"], A["p90_10y"], t["p90_10d"], False),
             (t["p90_1"], A["p90_1y"], t["p90_1d"], False), (t["p10_1"], A["p10_1y"], t["p10_1d"], False),
             (t["worst"].format(y=A["min"]["year"]), A["min"]["mwh"], t["hist"], False),
             (t["best"].format(y=A["max"]["year"]), A["max"]["mwh"], t["hist"], False),
             (t["last10"], A["last10_mean"], t["hist"], False)]
-    r = 10
+    r = 11
     for lab, v, d, b in rows:
         cell(ws, r, 1, lab, bold=b, fill="E8F5E9" if b else None)
         cell(ws, r, 2, v, F_INT, bold=b)
         cell(ws, r, 3, f"=B{r}/(2*8766)", F_PCT)
         cell(ws, r, 4, f"=B{r}*1000*{PRICE}", F_INT, bold=b)
         cell(ws, r, 5, f"=D{r}/{FX}", F_INT)
-        cell(ws, r, 6, d)
+        cell(ws, r, 6, f'=IF(ISNUMBER({OPEM}),B{r}*1000*{OPEM},"")', F_INT, bold=b)
+        cell(ws, r, 7, d)
         r += 1
     r += 1
     ws.cell(row=r, column=1, value=t["sc"]).font = Font(bold=True, size=12, color=NAVY)
     r += 1
-    hdr(ws, r, [t["c_case"], t["c_mwh"], t["c_cf"], t["c_lei"], t["c_eur"], t["c_mean"]])
+    hdr(ws, r, [t["c_case"], t["c_mwh"], t["c_cf"], t["c_lei"], t["c_eur"], t["c_opem"], t["c_mean"]])
     r += 1
     for lab, v, d in [(t["s_lo"], sc.get("1.05"), t["s_lo_d"]), (t["s_base"], A["p50"], t["p50_d"]), (t["s_hi"], sc.get("1.25"), t["s_hi_d"])]:
         cell(ws, r, 1, lab); cell(ws, r, 2, v, F_INT); cell(ws, r, 3, f"=B{r}/(2*8766)", F_PCT)
-        cell(ws, r, 4, f"=B{r}*1000*{PRICE}", F_INT); cell(ws, r, 5, f"=D{r}/{FX}", F_INT); cell(ws, r, 6, d)
+        cell(ws, r, 4, f"=B{r}*1000*{PRICE}", F_INT); cell(ws, r, 5, f"=D{r}/{FX}", F_INT)
+        cell(ws, r, 6, f'=IF(ISNUMBER({OPEM}),B{r}*1000*{OPEM},"")', F_INT); cell(ws, r, 7, d)
         r += 1
     r += 1
-    ws.merge_cells(start_row=r, start_column=1, end_row=r + 2, end_column=6)
+    ws.merge_cells(start_row=r, start_column=1, end_row=r + 2, end_column=7)
     c = ws.cell(row=r, column=1, value=t["warn"])
     c.alignment = Alignment(wrap_text=True, vertical="top"); c.font = Font(italic=True, color="8A4B00")
-    widths(ws, [30, 13, 14, 17, 16, 58])
+    widths(ws, [30, 11, 11, 16, 15, 16, 52])
 
     # ---- 2. Aylık ----
     ws = s2
