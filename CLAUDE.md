@@ -49,7 +49,7 @@ GitHub'ın zamanlayıcısı Kasım 2026'da saatlik işlerin çoğunu atladı, g�
 
 ## Açık işler
 00. **Aylık normal (`NORM`, panel `norm`) netleştirildi (10.12.2026, yayında):** eski değerler brüttü (toplam 4.674 MWh/yıl; aynı ERA5 hesabı net verimsiz ve profil düzeltmesiz 4.692), "normaline göre %" net tahmini brüt normalle karşılaştırıyordu. Yeni değerler `annual.json` aylık P50 / gün (yıllık 4.103 net). `annual.json` yeniden hesaplanırsa iki dosyada da güncelle. Panel kılavuzundaki f2 metni 10.12.2026'da düzeltildi (kullanıcı onayı): 4,65 GWh brüt, net ≈ 4,1 GWh.
-0. ~~23/25 saatlik günler~~ (10.12.2026, yayın bekliyor): `mdtime.py` ile çözüldü, bkz. Yapı. 28.03.2027 sabahı panelde fiyat satırı, Arşiv ve BESS planının o gün göründüğünü bir kez kontrol et.
+0. ~~23/25 saatlik günler~~ (10.12.2026, yayında): `mdtime.py` ile çözüldü, bkz. Yapı. 28.03.2027 sabahı panelde fiyat satırı, Arşiv ve BESS planının o gün göründüğünü bir kez kontrol et.
 1. `Üretim takibi` ilk çalışmasını kontrol et (Actions), Telegram saatlik akışı sağlıklı mı.
 2. Piyasa kurallarını doğrula (dengeleme formülü, bildirim saati).
 3. `actual.csv`'ye gerçek üretim girilince katsayıyı kalibre et, aralığı daralt.
