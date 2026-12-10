@@ -37,7 +37,7 @@ STALE = {"tr": "ℹ️ Hava verisi {t} kaydından; kaynak şu an yanıt vermiyor
          "en": "ℹ️ Weather data from the {t} snapshot; the source is not responding right now.",
          "ro": "ℹ️ Date meteo din înregistrarea de la {t}; sursa nu răspunde momentan."}
 SITE, RHO, NET, HUB, R = 1.14, 1.198, 0.92, 105, 45
-NORM = [17.25, 16.48, 15.14, 14.46, 10.69, 9.44, 8.73, 8.84, 10.8, 12.6, 13.14, 16.2]
+NORM = [14.55, 14.07, 14.64, 11.92, 9.16, 8.5, 7.42, 7.44, 9.54, 11.19, 12.38, 14.15]  # aylık normal gün, MWh net: annual.json aylık P50 / gün sayısı (ERA5 2001–2025)
 PC = [(3, 0), (3.5, 42), (4, 93), (4.5, 145), (5, 211), (5.5, 284), (6, 391), (6.5, 492), (7, 601), (7.5, 732), (8, 885),
       (8.5, 1088), (9, 1247), (9.5, 1430), (10, 1594), (10.5, 1743), (11, 1861), (11.5, 1948), (12, 1993), (12.5, 2000), (25, 2000)]
 MODELS = {"e": "ecmwf_ifs025", "i": "icon_seamless", "g": "gfs_seamless"}

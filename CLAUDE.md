@@ -46,7 +46,7 @@ GitHub'ın zamanlayıcısı Kasım 2026'da saatlik işlerin çoğunu atladı, g�
 - Sapma bildirilen (NF) ve ölçülen enerji farkıyla hesaplanır; sorumlu PRE. Kesin formül, tolerans, fiyat tavanı ve NF teslim saati **doğrulanmadı** (Piyasa Kuralları, ANRE HCA 283/2020).
 
 ## Açık işler
-00. **Aylık normal (`NORM`, panel `norm`) brüt görünüyor:** toplamı 4.674 MWh/yıl; aynı ERA5 hesabının 2015–2024 ortalaması net 4.220, %92 net verim ve profil düzeltmesi olmadan 4.692. Yani "normaline göre %" göstergesi net tahmini brüt normalle karşılaştırıyor (~%10 düşük gösteriyor olabilir). Kullanıcı onayıyla `annual.json` aylık P50'sine geçirilecek.
+00. **Aylık normal (`NORM`, panel `norm`) netleştirildi (10.12.2026, yayın bekliyor):** eski değerler brüttü (toplam 4.674 MWh/yıl; aynı ERA5 hesabı net verimsiz ve profil düzeltmesiz 4.692), "normaline göre %" net tahmini brüt normalle karşılaştırıyordu. Yeni değerler `annual.json` aylık P50 / gün (yıllık 4.103 net). `annual.json` yeniden hesaplanırsa iki dosyada da güncelle. Panel kılavuzundaki f2 metni (×1,14 "4,65 GWh"e eşitler) büyük olasılıkla brüt değerdir, kullanıcıyla teyit edilmedi.
 0. 23/25 saatlik saat dilimi günleri (Mart 2027 geçişi): `prices.py`, `ropex.py` ve `bess.py` yalnızca 24 saatlik günleri işler; o gün plan ve fiyat atlanır. Mart'tan önce saat eşlemesi yapılacak.
 1. `Üretim takibi` ilk çalışmasını kontrol et (Actions), Telegram saatlik akışı sağlıklı mı.
 2. Piyasa kurallarını doğrula (dengeleme formülü, bildirim saati).
