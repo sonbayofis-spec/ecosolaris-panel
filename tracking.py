@@ -155,7 +155,9 @@ def main():
     for fp in sorted(glob.glob(os.path.join(a.forecast_dir, "*.json"))):
         fc = json.load(open(fp, encoding="utf-8"))
         date, net = fc["delivery"], fc.get("net", 0.92)
-        hours = [(k, t[:2]) for k, t in enumerate(fc["times"]) if (date, t[:2]) in actual]
+        # Ekim'de 03:00 iki kez yaşanır; actual.csv bu iki saati ayıramadığı için o saat karşılaştırılmaz.
+        dup = {t[:2] for t in fc["times"] if fc["times"].count(t) > 1}
+        hours = [(k, t[:2]) for k, t in enumerate(fc["times"]) if (date, t[:2]) in actual and t[:2] not in dup]
         if not hours:
             continue
         prices = load_prices(date, a.price_dir, fetch=not a.no_fetch)

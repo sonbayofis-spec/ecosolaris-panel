@@ -29,3 +29,5 @@ jobs:
         run: python -W ignore::ResourceWarning -m unittest discover -s tests -v
       - name: Panel ile Python eşdeğerliği
         run: node tests/parity.mjs
+      - name: Yaz saati (panel ve Python)
+        run: node tests/dst.mjs

@@ -20,6 +20,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from margin import SPREAD_EUR, eur_mdl
+import mdtime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PRICE_DEFAULT = 2.50   # lei/kWh, panelin manuel satış fiyatı varsayılanı
@@ -165,15 +166,16 @@ def market_days():
         p = jload(f"data/prices/{d}.json")
         r = ropex.get(d)
         kw = (f or {}).get("kw", {}).get("e")
-        if not kw or len(kw) != 24:
+        n = mdtime.hours_in_day(d)  # yaz saati günü 23/25 saat; diziler sırayla eşlenir
+        if not kw or len(kw) != n:
             continue
         net = f.get("net") or 0.92
         mwh = [(v or 0) / 1000 * net for v in kw]
         row = {"date": d, "mwh": sum(mwh), "opem": None, "on": None, "rn": None}
-        if p and len(p) == 24 and all(v is not None for v in p):
+        if p and len(p) == n and all(v is not None for v in p):
             row["opem"] = sum(p) / 24 / 1000 - m / 1000
             row["on"] = sum(e * (pp - m) for e, pp in zip(mwh, p))
-        if r and len(r) == 24 and all(v is not None for v in r):
+        if r and len(r) == n and all(v is not None for v in r):
             row["rn"] = sum(e * (rr - SPREAD_EUR) * fx for e, rr in zip(mwh, r))
         out.append(row)
     return out, fx

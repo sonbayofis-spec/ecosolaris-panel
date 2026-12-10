@@ -19,6 +19,8 @@ import json, os, sys, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import mdtime
+
 TZ = ZoneInfo("Europe/Chisinau")
 FC_DIR = os.path.join("data", "forecast")
 PRICE_DIR = os.path.join("data", "prices")
@@ -144,7 +146,9 @@ def day_plan(day, wind, price, src, spread, issued=None):
     return {"date": day, "price_src": src, "forecast_issued": issued, "wind": r3(wind), "price": [round(p, 1) for p in net],
             "charge": r3(c), "discharge": r3(d), "grid": r3(grid), "soc": r3(soc),
             "base_mdl": round(base), "extra_mdl": round(total - base), "sold_mwh": round(sum(d), 2),
-            "charged_mwh": round(sum(c), 2), "peak_mw": round(max(grid), 2)}
+            "charged_mwh": round(sum(c), 2), "peak_mw": round(max(grid), 2),
+            # Duvar saati (0–23), satır başına: yaz saati günlerinde 23/25 satır olur (Mart: 03 yok, Ekim: 03 iki kez).
+            "hours": mdtime.local_hours(day) if len(wind) == mdtime.hours_in_day(day) else list(range(len(wind)))}
 
 
 def load_json(path):
@@ -157,15 +161,16 @@ def load_json(path):
 
 def wind_mwh(day):
     f = load_json(os.path.join(FC_DIR, f"{day}.json"))
-    if not f or len((f.get("kw") or {}).get("e") or []) != 24:
+    if not f or len((f.get("kw") or {}).get("e") or []) != mdtime.hours_in_day(day):  # yaz saati günü 23/25
         return None
     return [max(k, 0.0) * f.get("net", 0.92) / 1000.0 for k in f["kw"]["e"]]
 
 
 def price_for(day):
-    """(fiyat listesi, kaynak). Yayınlanmışsa OPEM; değilse önceki en çok 7 günün saatlik ortalaması."""
+    """(fiyat listesi, kaynak). Yayınlanmışsa OPEM; değilse önceki en çok 7 (24 saatlik) günün saatlik ortalaması,
+    günün gerçek saatlerine yayılmış (yaz saati günü 23/25 değer)."""
     p = load_json(os.path.join(PRICE_DIR, f"{day}.json"))
-    if p and len(p) == 24:
+    if p and len(p) == mdtime.hours_in_day(day):
         return [float(x) for x in p], "opem"
     prev, d0 = [], datetime.fromisoformat(day).date()
     for k in range(1, 15):
@@ -176,7 +181,7 @@ def price_for(day):
             break
     if len(prev) < 3:
         return None, None
-    return [sum(x[h] for x in prev) / len(prev) for h in range(24)], "est"
+    return mdtime.fit_day([sum(x[h] for x in prev) / len(prev) for h in range(24)], day), "est"
 
 
 def main():

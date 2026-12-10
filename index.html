@@ -435,7 +435,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       t_desc:"Bir satıra dokunarak o saati seçin. Güç ECMWF tahminine göre türbinin anlık gücüdür; günlük MWh toplamlarında %92 net verim uygulandığı için saatlik kW'ların toplamı günlük MWh'ten yaklaşık %8 fazla görünür.",
       th_h:"Saat",th_rew:"Rotor eşdeğeri",th_kw:"Güç (kW)",th_lei:"Brüt satış (lei)",th_dir:"Yön",
       f1:"<b>Veri.</b> Open-Meteo üzerinden ECMWF IFS 0,25°, DWD ICON ve NOAA GFS. Model noktası 47,00 K 28,75 D; saha 46,893 K 28,695 D.",
-      f2:"<b>Saha düzeltmesi.</b> Modeller sahayı 9–25 km'lik ızgarayla görür ve Pojăreni sırtındaki hızlanmayı kaçırır. Rüzgâr hızları ×1,14 ile düzeltilir. Bu katsayı, 10 yıllık ERA5 verisinden çıkan yıllık üretimi 4,65 GWh'ye (Global Wind Atlas, ERA5 ve Tempelfelde'deki gerçek üretimle yapılan kontrolün ortası) eşitler. Katsayı bir ölçüm değil bir tahmindir: ±0,05 sapma üretimi yaklaşık %14 değiştirir. Bu yüzden MWh kartında ×1,05 ve ×1,25 senaryoları da gösterilir.",
+      f2:"<b>Saha düzeltmesi.</b> Modeller sahayı 9–25 km'lik ızgarayla görür ve Pojăreni sırtındaki hızlanmayı kaçırır. Rüzgâr hızları ×1,14 ile düzeltilir. Bu katsayıyla 10 yıllık ERA5 verisinden çıkan yıllık brüt üretim 4,65 GWh'dir (Global Wind Atlas, ERA5 ve Tempelfelde'deki gerçek üretimle yapılan kontrolün ortası). Net verim (%92) ve profil düzeltmesinden sonra 25 yıllık ortalama net üretim yaklaşık 4,1 GWh'dir (Uzun dönem bölümü). Katsayı bir ölçüm değil bir tahmindir: ±0,05 sapma üretimi yaklaşık %14 değiştirir. Bu yüzden MWh kartında ×1,05 ve ×1,25 senaryoları da gösterilir.",
       f3:"<b>Hesap.</b> 10–180 m rüzgâr profilinden rotorun 60–150 m aralığındaki enerji eşdeğeri hız bulunur, her saatin sıcaklığından hesaplanan hava yoğunluğuna göre düzeltilir (yıllık ortalama ≈1,2 kg/m³) ve V90-2.0 MW güç eğrisinden (OEDB) güce çevrilir. MWh toplamlarında %92 net verim uygulanır. Aylık normaller 2001–2025 ERA5 ortalamasıdır (net, Uzun dönem bölümündeki P50).",
       f4:"Üç model birbirinden ayrıldığında aralık genişler ve tahmin güvenilirliği Orta ya da Düşük görünür. Gerçek üretim sayaç ve SCADA kayıtlarıyla ayrıca takip edilir.",
       price_aria:"Satış fiyatı, lei/kWh"},
@@ -464,7 +464,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       t_desc:"Tap a row to select that hour. Power is the turbine's instantaneous output from the ECMWF forecast; daily MWh totals include 92% net efficiency, so the hourly kW add up to about 8% more than the daily MWh.",
       th_h:"Hour",th_rew:"Rotor-equivalent",th_kw:"Power (kW)",th_lei:"Gross sales (lei)",th_dir:"Direction",
       f1:"<b>Data.</b> ECMWF IFS 0.25°, DWD ICON and NOAA GFS via Open-Meteo. Model grid point 47.00 N 28.75 E; site 46.893 N 28.695 E.",
-      f2:"<b>Site correction.</b> The models see the site on a 9–25 km grid and miss the speed-up over the Pojăreni ridge. Wind speeds are multiplied by 1.14. This factor makes ten years of ERA5 data give 4.65 GWh a year, the middle of our check against Global Wind Atlas, ERA5 and the turbine's real output at Tempelfelde. The factor is an estimate, not a measurement: an error of ±0.05 changes output by about 14%. The output card therefore also shows ×1.05 and ×1.25 scenarios.",
+      f2:"<b>Site correction.</b> The models see the site on a 9–25 km grid and miss the speed-up over the Pojăreni ridge. Wind speeds are multiplied by 1.14. With this factor, ten years of ERA5 data give a gross 4.65 GWh a year, the middle of our check against Global Wind Atlas, ERA5 and the turbine's real output at Tempelfelde. After 92% net efficiency and the profile correction, the 25-year average net output is about 4.1 GWh a year (Long term section). The factor is an estimate, not a measurement: an error of ±0.05 changes output by about 14%. The output card therefore also shows ×1.05 and ×1.25 scenarios.",
       f3:"<b>Method.</b> From the 10–180 m wind profile we take the energy-equivalent speed over the rotor (60–150 m), correct it for the air density of each hour, worked out from its temperature (yearly average ≈1.2 kg/m³), and convert it with the V90-2.0 MW power curve (OEDB). MWh totals include 92% net efficiency. Monthly normals are 2001–2025 ERA5 averages (net, the P50 in the Long term section).",
       f4:"When the three models disagree the range widens and Forecast confidence shows Medium or Low. Actual output is tracked separately from the meter and SCADA.",
       price_aria:"Selling price, lei/kWh"},
@@ -493,7 +493,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       t_desc:"Atingeți un rând pentru a selecta ora. Puterea este puterea instantanee a turbinei după prognoza ECMWF; totalurile zilnice MWh includ un randament net de 92%, așa că suma kW orari apare cu circa 8% peste MWh zilnic.",
       th_h:"Ora",th_rew:"Echivalent rotor",th_kw:"Putere (kW)",th_lei:"Vânzări brute (lei)",th_dir:"Direcție",
       f1:"<b>Date.</b> ECMWF IFS 0,25°, DWD ICON și NOAA GFS prin Open-Meteo. Punctul modelului 47,00 N 28,75 E; amplasament 46,893 N 28,695 E.",
-      f2:"<b>Corecția amplasamentului.</b> Modelele văd amplasamentul pe o rețea de 9–25 km și ratează accelerarea vântului pe dealul de la Pojăreni. Vitezele sunt înmulțite cu 1,14. Factorul face ca zece ani de date ERA5 să dea 4,65 GWh pe an, mijlocul verificării noastre cu Global Wind Atlas, ERA5 și producția reală a turbinei la Tempelfelde. Factorul este o estimare, nu o măsurătoare: o eroare de ±0,05 schimbă producția cu circa 14%. De aceea cardul de producție arată și scenariile ×1,05 și ×1,25.",
+      f2:"<b>Corecția amplasamentului.</b> Modelele văd amplasamentul pe o rețea de 9–25 km și ratează accelerarea vântului pe dealul de la Pojăreni. Vitezele sunt înmulțite cu 1,14. Cu acest factor, zece ani de date ERA5 dau o producție brută de 4,65 GWh pe an, mijlocul verificării noastre cu Global Wind Atlas, ERA5 și producția reală a turbinei la Tempelfelde. După randamentul net de 92% și corecția de profil, media netă pe 25 de ani este de circa 4,1 GWh pe an (secțiunea Termen lung). Factorul este o estimare, nu o măsurătoare: o eroare de ±0,05 schimbă producția cu circa 14%. De aceea cardul de producție arată și scenariile ×1,05 și ×1,25.",
       f3:"<b>Calcul.</b> Din profilul vântului 10–180 m se obține viteza echivalentă energetic pe rotor (60–150 m), corectată pentru densitatea aerului din fiecare oră, calculată din temperatură (medie anuală ≈1,2 kg/m³), și transformată cu curba de putere V90-2.0 MW (OEDB). Totalurile MWh includ un randament net de 92%. Normalele lunare sunt medii ERA5 2001–2025 (nete, P50 din secțiunea Termen lung).",
       f4:"Când cele trei modele nu concordă, intervalul se lărgește și Încrederea în prognoză apare medie sau scăzută. Producția reală se urmărește separat, din contor și SCADA.",
       price_aria:"Preț de vânzare, lei/kWh"}
@@ -570,6 +570,16 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     p.forEach(function(x){o[x.type]=x.value});var hh=o.hour==="24"?"00":o.hour;
     return o.year+"-"+o.month+"-"+o.day+"T"+hh+":"+o.minute;
   }
+  // Yaz saati: Open-Meteo yanıtın tamamında tek bir UTC farkı kullanır (utc_offset_seconds). Etiketler gerçek Moldova
+  // saatine çevrilir; bir günün saatlik dizileri (fiyat, ROPEX, kayıtlı tahmin, BESS) günün gerçek saatlerini sırayla
+  // tutar: 24, Mart geçişinde 23, Ekim'de 25 değer (mdtime.py ile aynı sözleşme). Dizin HIX ile bulunur, saat etiketiyle değil.
+  var MDF=null,EP=[],HIX=[],DH={};
+  function mdLabel(ms){if(!MDF)MDF=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Chisinau",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});var o={};MDF.formatToParts(new Date(ms)).forEach(function(x){o[x.type]=x.value});return o.year+"-"+o.month+"-"+o.day+"T"+(o.hour==="24"?"00":o.hour)+":"+o.minute}
+  function lblMs(s){var p=parseT(s);return Date.UTC(p.y,p.mo,p.d,p.h,p.mi)}
+  function relabel(times,off){var o=[],e=[];for(var i=0;i<times.length;i++){var ms=lblMs(times[i])-(off||0)*1000;e.push(ms);o.push(mdLabel(ms))}return {t:o,e:e}}
+  function mdEpoch(s){var b=lblMs(s);for(var k=2;k<=3;k++){if(mdLabel(b-k*36e5)===s)return b-k*36e5}return b-2*36e5}
+  function dayHours(d){if(DH[d]==null)DH[d]=Math.round((mdEpoch(isoShift(d,1)+"T00:00")-mdEpoch(d+"T00:00"))/36e5);return DH[d]}
+  function okDay(a,d){return !!a&&a.length===dayHours(d)}
   function findNow(){
     var w=wallNow(),key=w.slice(0,13)+":00",i=T.indexOf(key);
     STALE=false;
@@ -645,7 +655,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   function opemFor(f,t2,e){
     if(!PRICES||!PRICES.days||!(e>0))return "";
     var s=0,m=mMdl();
-    for(var i=f;i<t2;i++){var d=PRICES.days[T[i].slice(0,10)];if(!d||d.length!==24)return "";var p=d[+T[i].slice(11,13)];if(p==null)return "";s+=(C.e.kw[i]||0)/1000*CFG.net*(p-m)}
+    for(var i=f;i<t2;i++){var d=PRICES.days[T[i].slice(0,10)];if(!okDay(d,T[i].slice(0,10)))return "";var p=d[HIX[i]];if(p==null)return "";s+=(C.e.kw[i]||0)/1000*CFG.net*(p-m)}
     return '<br>'+t("tile_rev_opem",{lei:fmt(s,0),p:fmt(s/(e*1000),2)});
   }
   // OPCOM ROPEX_DAM_H (Romanya gün öncesi, EUR/MWh): sözleşme 038/03 Ek 4 fiyat referansı. Yalnızca yan yana referans;
@@ -654,7 +664,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   function ropexFor(f,t2,e){
     if(!ROPEX||!ROPEX.days||!(e>0))return "";
     var P=(BESS&&BESS.params)||{},sp=SPR!==null?SPR:(P.spread_eur>=0?P.spread_eur:15),fx=P.eur_mdl>0?P.eur_mdl:20,s=0;
-    for(var i=f;i<t2;i++){var d=ROPEX.days[T[i].slice(0,10)];if(!d||d.length!==24)return "";var p=d[+T[i].slice(11,13)];if(p==null)return "";s+=(C.e.kw[i]||0)/1000*CFG.net*(p-sp)*fx}
+    for(var i=f;i<t2;i++){var d=ROPEX.days[T[i].slice(0,10)];if(!okDay(d,T[i].slice(0,10)))return "";var p=d[HIX[i]];if(p==null)return "";s+=(C.e.kw[i]||0)/1000*CFG.net*(p-sp)*fx}
     return '<br>'+t("tile_rev_ropex",{lei:fmt(s,0),p:fmt(s/(e*1000),2)});
   }
   // Topluluk tahmini: ECMWF'in 51 üyesi aynı hesaptan (profil, yoğunluk, güç eğrisi, saha katsayısı) geçirilir.
@@ -662,7 +672,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   var ENS=null,ENSURL="https://ensemble-api.open-meteo.com/v1/ensemble?latitude=46.8932&longitude=28.6946&hourly=wind_speed_10m,wind_speed_80m,wind_speed_100m,wind_speed_120m,wind_speed_180m,temperature_2m&models=ecmwf_ifs025&wind_speed_unit=ms&timezone=Europe%2FChisinau&forecast_days=7";
   function ensKW(j){
     var h=j.hourly,idx={},L5=[["10m",10],["80m",80],["100m",100],["120m",120],["180m",180]],out=[],i,m;
-    for(i=0;i<T.length;i++)idx[T[i]]=i;
+    var ee=relabel(h.time,j.utc_offset_seconds).e;for(i=0;i<T.length;i++)idx[EP[i]]=i;
     for(m=0;m<=50;m++){
       var sfx=m?"_member"+(m<10?"0":"")+m:"",src={};
       L5.forEach(function(p){var a=h["wind_speed_"+p[0]+sfx];if(a)src[p[0]]=a});
@@ -670,7 +680,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       var tmp=h["temperature_2m"+sfx]||[],kw=[];
       for(i=0;i<T.length;i++)kw.push(null);
       for(var k=0;k<h.time.length;k++){
-        var ti=idx[h.time[k]];if(ti===undefined)continue;
+        var ti=idx[ee[k]];if(ti===undefined)continue;
         var lv=[];L5.forEach(function(p){var a=src[p[0]];if(a&&a[k]!=null)lv.push([p[1],a[k]*CFG.site])});
         if(lv.length<2)continue;
         var u=profile(lv),s=0,w=0;
@@ -884,7 +894,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     var get=function(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
     Promise.all(days.map(function(d){return Promise.all([d>=ARC_FIRST_F?get("data/forecast/"+d+".json"):null,get("data/prices/"+d+".json")]).then(function(r){return {date:d,f:r[0],p:r[1]}})})).then(function(a){ARC=a.filter(function(x){return x.f||x.p});renderArc()});
   }
-  function arcFc(f){if(!f||!f.kw||!f.kw.e||f.kw.e.length!==24)return null;var s=0;f.kw.e.forEach(function(v){s+=v||0});return s/1000*(f.net||CFG.net)}
+  function arcFc(f){if(!f||!f.kw||!f.kw.e||!okDay(f.kw.e,f.delivery))return null;var s=0;f.kw.e.forEach(function(v){s+=v||0});return s/1000*(f.net||CFG.net)}
   function renderArc(){
     var s=$("s-arc");if(!s)return;
     var nb=document.querySelector('#snav [data-go="s-arc"]'); // veri yoksa menüde ölü düğme kalmasın
@@ -897,20 +907,20 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     var live={},list=ARC.slice();
     if(D){
       var td=T[NOW].slice(0,10),tm=isoShift(td,1);
-      DAYS.forEach(function(dd){var k=T[dd.idx[0]].slice(0,10);if((k===td||k===tm)&&dd.idx.length===24)live[k]=dd});
+      DAYS.forEach(function(dd){var k=T[dd.idx[0]].slice(0,10);if((k===td||k===tm)&&dd.idx.length===dayHours(k))live[k]=dd});
       [td,tm].forEach(function(k){if(live[k]&&!list.some(function(x){return x.date===k}))list.push({date:k,f:null,p:null})});
       list.sort(function(a,b){return a.date<b.date?1:-1});
     }
     list.forEach(function(x){
-      var lv=live[x.date],fm=lv?energy("e",lv.idx[0],lv.idx[lv.idx.length-1]+1):arcFc(x.f),pr=x.p&&x.p.length===24&&x.p.every(function(v){return v!=null&&isFinite(v)})?x.p:null,a=act[x.date],px=null,rv=null,df=null;
+      var lv=live[x.date],fm=lv?energy("e",lv.idx[0],lv.idx[lv.idx.length-1]+1):arcFc(x.f),pr=okDay(x.p,x.date)&&x.p.every(function(v){return v!=null&&isFinite(v)})?x.p:null,a=act[x.date],px=null,rv=null,df=null;
       if(fm==null&&!pr)return;
       if(fm!=null&&!lv){n++;sf+=fm}
       if(pr)px=pr.reduce(function(u,v){return u+v},0)/24/1000-m/1000;
-      if(pr&&fm!=null){rv=0;if(lv)lv.idx.forEach(function(ix){rv+=(C.e.kw[ix]||0)/1000*CFG.net*(pr[+T[ix].slice(11,13)]-m)});else for(var i=0;i<24;i++)rv+=(x.f.kw.e[i]||0)/1000*(x.f.net||CFG.net)*(pr[i]-m)}
+      if(pr&&fm!=null){rv=0;if(lv)lv.idx.forEach(function(ix){rv+=(C.e.kw[ix]||0)/1000*CFG.net*(pr[HIX[ix]]-m)});else for(var i=0;i<pr.length;i++)rv+=(x.f.kw.e[i]||0)/1000*(x.f.net||CFG.net)*(pr[i]-m)}
       var rd=ROPEX&&ROPEX.days?ROPEX.days[x.date]:null,rv2=null;
-      if(rd&&rd.length===24&&fm!=null&&rd.every(function(v){return v!=null&&isFinite(v)})){var P2=(BESS&&BESS.params)||{},sp2=SPR!==null?SPR:(P2.spread_eur>=0?P2.spread_eur:15),fx2=P2.eur_mdl>0?P2.eur_mdl:20;rv2=0;
-        if(lv)lv.idx.forEach(function(ix){rv2+=(C.e.kw[ix]||0)/1000*CFG.net*(rd[+T[ix].slice(11,13)]-sp2)*fx2});else for(var i2=0;i2<24;i2++)rv2+=(x.f.kw.e[i2]||0)/1000*(x.f.net||CFG.net)*(rd[i2]-sp2)*fx2}
-      if(!lv&&rv!=null&&rv2!=null){var mk=x.date.slice(0,7),mo=mon[mk]||(mon[mk]={d:0,e:0,o:0,r:0,k:0,ow:0,rw:0});mo.d++;mo.e+=fm;mo.o+=rv;mo.r+=rv2;for(var i3=0;i3<24;i3++){var kk=(x.f.kw.e[i3]||0)*(x.f.net||CFG.net);mo.k+=kk;mo.ow+=kk*pr[i3];mo.rw+=kk*rd[i3]}}
+      if(okDay(rd,x.date)&&fm!=null&&rd.every(function(v){return v!=null&&isFinite(v)})){var P2=(BESS&&BESS.params)||{},sp2=SPR!==null?SPR:(P2.spread_eur>=0?P2.spread_eur:15),fx2=P2.eur_mdl>0?P2.eur_mdl:20;rv2=0;
+        if(lv)lv.idx.forEach(function(ix){rv2+=(C.e.kw[ix]||0)/1000*CFG.net*(rd[HIX[ix]]-sp2)*fx2});else for(var i2=0;i2<rd.length;i2++)rv2+=(x.f.kw.e[i2]||0)/1000*(x.f.net||CFG.net)*(rd[i2]-sp2)*fx2}
+      if(!lv&&rv!=null&&rv2!=null){var mk=x.date.slice(0,7),mo=mon[mk]||(mon[mk]={d:0,e:0,o:0,r:0,k:0,ow:0,rw:0});mo.d++;mo.e+=fm;mo.o+=rv;mo.r+=rv2;for(var i3=0;i3<pr.length;i3++){var kk=(x.f.kw.e[i3]||0)*(x.f.net||CFG.net);mo.k+=kk;mo.ow+=kk*pr[i3];mo.rw+=kk*rd[i3]}}
       if(a!=null&&fm>0&&!lv){df=(a-fm)/fm*100;na++;sa+=a;sfa+=fm}
       if(x.f&&x.f.late&&!lv)late=true;
       var p=parseT(x.date+"T00:00"),w=lv?t("arc_wait"):"–";
@@ -966,9 +976,10 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   function bessOk(r){
     if(!r||typeof r!=="object")return false;
     var ks=["wind","price","charge","discharge","grid"],i,k;
-    for(k=0;k<ks.length;k++){var a=r[ks[k]];if(!Array.isArray(a)||a.length!==24)return false;
-      for(i=0;i<24;i++)if(typeof a[i]!=="number"||!isFinite(a[i]))return false}
-    for(i=0;i<24;i++){
+    var n=Array.isArray(r.wind)?r.wind.length:0;if(n<23||n>25)return false; // yaz saati günü 23/25 saat
+    for(k=0;k<ks.length;k++){var a=r[ks[k]];if(!Array.isArray(a)||a.length!==n)return false;
+      for(i=0;i<n;i++)if(typeof a[i]!=="number"||!isFinite(a[i]))return false}
+    for(i=0;i<n;i++){
       if(r.charge[i]<-1e-6||r.discharge[i]<-1e-6||r.charge[i]>r.wind[i]+1e-3)return false;
       if(Math.abs(r.grid[i]-(r.wind[i]-r.charge[i]+r.discharge[i]))>0.01)return false}
     return true}
@@ -996,7 +1007,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     var si=$("bess-spread");if(si&&document.activeElement!==si)si.value=String(sp).replace(".",LANG==="en"?".":",");
     $("bess-spr-s").textContent=t("bess_spr_s",{k:fmt(sp*(P.eur_mdl||0),0)})+(rec?" · "+t("bess_spr_r",{p:fmt(spP,0)}):"");
     var pe=sum(r.wind),lvE=null,pl=$("bess-pl"),lv=$("bess-lv");
-    if(D&&DAYS)DAYS.forEach(function(dd){if(dd.idx.length===24&&T[dd.idx[0]].slice(0,10)===BSEL)lvE=energy("e",dd.idx[0],dd.idx[dd.idx.length-1]+1)});
+    if(D&&DAYS)DAYS.forEach(function(dd){if(dd.idx.length===dayHours(BSEL)&&T[dd.idx[0]].slice(0,10)===BSEL)lvE=energy("e",dd.idx[0],dd.idx[dd.idx.length-1]+1)});
     var qi=(r.forecast_issued||"").split("T"),qp=qi[0]?parseT(qi[0]+"T00:00"):null;
     pl.textContent=qp?t("bess_pl",{e:fmt(pe,1),f:qp.d+" "+L().mon[qp.mo]+" "+(qi[1]||"")}):"";
     var dp=lvE!=null&&pe>0?(lvE-pe)/pe*100:null;
@@ -1015,7 +1026,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       if(wg>0.004){var h1=wg/ymax*ih;y-=h1;g+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h1+'" rx="'+rx+'" fill="var(--accent)"/>'}
       if(r.charge[i]>0.004){var h2=r.charge[i]/ymax*ih;y-=h2;g+='<rect x="'+(x+0.75)+'" y="'+(y+0.75)+'" width="'+(bw-1.5)+'" height="'+Math.max(h2-1.5,1)+'" rx="'+rx+'" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 2"/>'}
       if(r.discharge[i]>0.004){var h3=r.discharge[i]/ymax*ih;y-=h3;g+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h3+'" rx="'+rx+'" fill="var(--m3)"/>'}
-      if(i%3===0)g+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle">'+pad(i)+'</text>';
+      if(i%3===0)g+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle">'+pad(bHr(r,i))+'</text>';
     }
     g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(lim)+'" y2="'+Y(lim)+'" stroke="var(--low)" stroke-width="1.4" stroke-dasharray="5 4"/>';
     var pl="";for(var j=0;j<n;j++){pl+=(j?" L":"M")+(m.l+cw*j).toFixed(1)+" "+YP(r.price[j]).toFixed(1)+" L"+(m.l+cw*(j+1)).toFixed(1)+" "+YP(r.price[j]).toFixed(1)}
@@ -1023,15 +1034,17 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     el.innerHTML=g;
     $("bess-leg").innerHTML='<span><i style="background:var(--accent)"></i>'+t("bess_l_wind")+'</span><span><i style="background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)"></i>'+t("bess_l_c")+'</span><span><i style="background:var(--m3)"></i>'+t("bess_l_d")+'</span><span><i class="ln"></i>'+t("bess_l_px")+'</span><span><i class="lm"></i>'+t("bess_l_lim")+'</span>';
     var z=function(v){return v>0.004?fmt(v,2):"–"},rows="";
-    for(var k=0;k<n;k++)rows+='<tr><td>'+pad(k)+'–'+pad((k+1)%24)+'</td><td>'+fmt(r.wind[k],2)+'</td><td>'+z(r.charge[k])+'</td><td'+(r.discharge[k]>0.004?' style="color:var(--m3);font-weight:700"':'')+'>'+z(r.discharge[k])+'</td><td><b>'+fmt(r.grid[k],2)+'</b></td><td>'+fmt(r.price[k],0)+'</td></tr>';
+    for(var k=0;k<n;k++)rows+='<tr><td>'+pad(bHr(r,k))+'–'+pad((bHr(r,k)+1)%24)+'</td><td>'+fmt(r.wind[k],2)+'</td><td>'+z(r.charge[k])+'</td><td'+(r.discharge[k]>0.004?' style="color:var(--m3);font-weight:700"':'')+'>'+z(r.discharge[k])+'</td><td><b>'+fmt(r.grid[k],2)+'</b></td><td>'+fmt(r.price[k],0)+'</td></tr>';
     $("bess-rows").innerHTML=rows;
     $("bess-foot").innerHTML='<tr><td>'+t("bess_total")+'</td><td>'+fmt(sum(r.wind),2)+'</td><td>'+z(ch)+'</td><td>'+z(di)+'</td><td>'+fmt(sum(r.grid),2)+'</td><td></td></tr>';
     $("bess-note").innerHTML=t("bess_note",{u:fmt((P.usable||0)*100,0),r:fmt((P.rte||0)*100,0),k:fmt(P.eur_mdl||0,2),t:(BESS.updated||"").replace("T"," "),f:(r.forecast_issued||"?").replace("T"," ")});
   }
+  // Plan satırının duvar saati: bess.py yaz saati günlerinde "hours" yazar (Mart: 03 yok, Ekim: 03 iki kez).
+  function bHr(r,i){return r.hours&&r.hours.length===r.wind.length?r.hours[i]:i}
   function bessCsv(){
     if(!BESS||!BESS.days||!BESS.days[BSEL])return;var r=BESS.days[BSEL],dec=LANG==="en"?".":",",sep=";",nf=function(v){return v.toFixed(3).replace(".",dec)};
     var L2=[t("bess_csv_h").join(sep)];
-    for(var i=0;i<r.grid.length;i++)L2.push([pad(i)+"-"+pad(i+1),pad((i+23)%24)+"-"+pad((i+23)%24+1),nf(r.grid[i]),nf(r.wind[i]),nf(r.charge[i]),nf(r.discharge[i])].join(sep));
+    for(var i=0;i<r.grid.length;i++)var hh=bHr(r,i);L2.push([pad(hh)+"-"+pad(hh+1),pad((hh+23)%24)+"-"+pad((hh+23)%24+1),nf(r.grid[i]),nf(r.wind[i]),nf(r.charge[i]),nf(r.discharge[i])].join(sep));
     L2.push(["Total, MWh","",nf(r.grid.reduce(function(a,b){return a+b},0)),"","",""].join(sep));
     var blob=new Blob(["﻿"+L2.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
     a.href=URL.createObjectURL(blob);a.download="ecosolaris_bess_"+BSEL+".csv";document.body.appendChild(a);a.click();
@@ -1061,7 +1074,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   function chipNorm(m,pct){return pct<97?t("chip_lo",{m:m,d:fmt(100-pct,0)}):pct>103?t("chip_hi",{m:m,d:fmt(pct-100,0)}):t("chip_eq",{m:m})}
   // Operasyon: mevcut verilerden tek bakışlık durum. Yalnızca okur ve gösterir; hesap yapmaz, hiçbir şeyi değiştirmez.
   function hoursSince(s){if(!s)return null;var a=parseT(s),b=parseT(wallNow());return Math.max(0,Math.round((Date.UTC(b.y,b.mo,b.d,b.h,b.mi)-Date.UTC(a.y,a.mo,a.d,a.h,a.mi))/36e5))}
-  function mean24(a){if(!a||a.length!==24)return null;var s=0;for(var i=0;i<24;i++){if(a[i]==null)return null;s+=a[i]}return s/24}
+  function mean24(a){if(!a||a.length<23||a.length>25)return null;var s=0;for(var i=0;i<a.length;i++){if(a[i]==null)return null;s+=a[i]}return s/a.length}
   function dayByDate(key){var r=null;if(D&&DAYS)DAYS.forEach(function(dd){if(dd.idx.length&&T[dd.idx[0]].slice(0,10)===key)r=dd});return r}
   function renderOps(){
     var m=$("ops-m");if(!m)return;
@@ -1165,7 +1178,9 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   window.addEventListener("hashchange",function(){var h=location.hash.replace("#","").toLowerCase();if(I18N[h]&&h!==LANG){LANG=h;renderAll()}});
 
   function useData(d,live,fetched){
-    D=d;T=d.time;LIVE=live;FETCHED=fetched;compute();findNow();
+    D=d;T=d.time;LIVE=live;FETCHED=fetched;
+    EP=d.ep&&d.ep.length===T.length?d.ep:T.map(mdEpoch);HIX=T.map(function(s,i){return Math.round((EP[i]-mdEpoch(s.slice(0,10)+"T00:00"))/36e5)});
+    compute();findNow();
     sel=NOW;dayIdx=Math.max(0,DAYS.findIndex(function(x){return x.idx.indexOf(NOW)>=0}));
     renderAll();
   }
@@ -1175,7 +1190,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     return {time:tt,e:E.e,i:E.i,g:E.g};
   }
   function fromApi(j){
-    var h=j.hourly,map={e:"ecmwf_ifs025",i:"icon_seamless",g:"gfs_seamless"},o={time:h.time};
+    var h=j.hourly,map={e:"ecmwf_ifs025",i:"icon_seamless",g:"gfs_seamless"},rl=relabel(h.time,j.utc_offset_seconds),o={time:rl.t,ep:rl.e};
     MODELS.forEach(function(m){var x={};["10m","80m","100m","120m","180m"].forEach(function(l){var a=h["wind_speed_"+l+"_"+map[m]];if(a&&a.some(function(v){return v!=null}))x[l]=a});x.dir=h["wind_direction_100m_"+map[m]]||[];x.temp=h["temperature_2m_"+map[m]]||[];x.prec=h["precipitation_"+map[m]]||[];if(x["100m"])o[m]=x});
     if(!o.e)throw new Error("no ECMWF");
     return o;

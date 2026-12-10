@@ -1,7 +1,7 @@
 """OPEM PZU (gün öncesi piyasa) saatlik fiyatlarını indirir.
 
 `fiyat.yml` OPEM'in ertesi gün fiyatlarını yayınlayacağı saatlerde (≈09:40 Moldova saati) birkaç kez çalıştırır.
-Çıktı: data/prices/YYYY-MM-DD.json (24 saatlik MDL/MWh) ve panelin okuduğu prices.json (son günler + `updated`:
+Çıktı: data/prices/YYYY-MM-DD.json (günün gerçek saatleri, 23/24/25 değer, MDL/MWh) ve panelin okuduğu prices.json (son günler + `updated`:
 fiyat verisinin en son değiştiği an, Moldova saati).
 Panel bu fiyatı yalnızca "referans" olarak gösterir; satış fiyatı girişi kullanıcıda kalır.
 """
@@ -9,6 +9,7 @@ import json, os, sys
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import mdtime
 import tracking as tk
 
 TZ = ZoneInfo("Europe/Chisinau")
@@ -61,16 +62,17 @@ def main():
         d = (today + timedelta(days=k)).isoformat()
         refresh_day(d, PRICE_DIR, VOL_DIR, REV_FILE, now.strftime("%Y-%m-%dT%H:%M"))
         p = tk.load_prices(d, PRICE_DIR, fetch=True, vol_dir=VOL_DIR)
-        if p and len(p) == 24:
+        n = mdtime.hours_in_day(d)  # yaz saati günü 23 ya da 25 saat; dizi günün gerçek saatlerini sırayla tutar
+        if p and len(p) == n:
             days[d] = p
             try:
                 v = json.load(open(os.path.join(VOL_DIR, f"{d}.json"), encoding="utf-8"))
-                if len(v) == 24:
+                if len(v) == n:
                     vols[d] = v
             except (OSError, ValueError):
                 pass
         elif p:
-            print(f"{d}: {len(p)} saat (24 değil, atlandı)")
+            print(f"{d}: {len(p)} saat ({n} bekleniyordu, atlandı)")
         else:
             print(f"{d}: fiyat yok")
     try:
