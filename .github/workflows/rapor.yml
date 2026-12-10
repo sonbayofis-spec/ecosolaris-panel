@@ -1,0 +1,40 @@
+name: Ortak raporu
+
+# Ortaklar için Excel raporu (reports/ecosolaris_rapor_{tr,en,ro}.xlsx) ve uzun dönem yıllık üretim (annual.json).
+# Rapor her pazartesi yeniden üretilir (Gerçekleşen sayfası Arşiv verisiyle güncellenir).
+# Yıllık P50/P90 (annual.py, 25 yıllık ERA5) yılda bir, 2 Ocak'ta ya da elle "yillik" seçilince yeniden hesaplanır.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+    - cron: "0 5 2 1 *"
+  workflow_dispatch:
+    inputs:
+      yillik:
+        description: "Yıllık P50/P90'ı da yeniden hesapla (25 yıllık ERA5)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  rapor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl
+      - name: Yıllık P50/P90
+        if: ${{ inputs.yillik || github.event.schedule == '0 5 2 1 *' || hashFiles('annual.json') == '' }}
+        run: python annual.py
+      - name: Excel raporu
+        run: python report.py
+      - name: Sonucu kaydet
+        run: |
+          git config user.name "ecosolaris-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add annual.json reports
+          git diff --staged --quiet || (git commit -m "Ortak raporu" && git pull --rebase && git push)
