@@ -237,6 +237,13 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
 #sf-hours td:first-child,#sf-hours th:first-child{text-align:left}
 #sf-hours tr[data-gap]{color:var(--low)}
 @media(max-width:650px){#s-site .sf-grid{grid-template-columns:1fr;gap:5px}#s-site .sf-grid div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px}#s-site .sf-grid b{margin:0}#sf-slider{flex-basis:100%}#sf-hours td,#sf-hours th{padding:6px 3px;font-size:11px}}
+</style><style>
+#field-weather select{background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:10px;font:inherit;padding:8px 12px}
+#field-grid{width:100%;min-width:0;font-variant-numeric:tabular-nums}
+#field-grid th{position:sticky;top:0;background:var(--panel);white-space:normal}
+#field-grid td,#field-grid th{padding:8px 5px;text-align:right}
+#field-grid td:first-child,#field-grid th:first-child{text-align:left}
+@media(max-width:600px){#field-grid td,#field-grid th{font-size:11px;padding:8px 2px}}
 </style></head><body><div class="top"><div class="wrap">
   <div class="brand">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5 11.2 22h1.6L12 10.5"/><path d="M12 9.6c-.6-2.6-.5-5.2.2-7.6.9 2.2 1.1 4.8.6 7.4M12.9 10.4c2.6.6 4.9 1.8 6.6 3.6-2.4.3-4.9-.3-7-1.6M11.2 10.6c-1.8 2-4 3.3-6.5 3.9 1.2-2.1 3.2-3.7 5.7-4.6"/><circle cx="12" cy="10" r="1.1" fill="#fff"/></svg></div>
@@ -291,6 +298,15 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   </section>
 
   <section class="tiles" id="tiles"></section>
+  <details class="panel" id="field-weather" hidden>
+    <summary id="field-title" style="cursor:pointer;font-weight:700;color:var(--accent)"></summary>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+      <select id="field-source"><option value="e">ECMWF</option><option value="i">ICON</option><option value="g">GFS</option></select>
+      <select id="field-span"><option value="24">24 h</option><option value="48">48 h</option></select>
+    </div>
+    <p class="d" id="field-desc"></p>
+    <div class="tw" style="overflow:auto;max-height:340px;margin-top:12px"><table class="acct" id="field-grid"></table></div>
+  </details>
 
   <section class="panel" id="s-site" hidden>
     <div class="head"><div><h2 id="sf-title"></h2><p class="d" id="sf-info"></p></div></div>
@@ -1283,7 +1299,31 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     }).join("")+"</tbody>":"";
     root.hidden=false
   }
-  function renderAll(){applyStatic();status();renderAcc();renderTrk();renderArc();renderBess();renderOps();renderYear();if(!D)return;tabs();hero();tiles();three();days();table();rose();chart();siteView();modelSpread()}
+  function fieldWeather(){
+    var panel=$("field-weather");
+    var tr={
+      tr:["Montaj · Saatlik hava tahmini","Kişinev saati","Yağış","Tahmin yenilenemedi. Saatlik görünüm güncel veri bekliyor.","Modelin 10 ve 100 m rüzgâr hızları (m/s), 2 m sıcaklığı ve yağışı. Saha katsayısı uygulanmaz. Ani rüzgâr ve saha ölçümü içermez. Kaldırma onayı için kullanılmaz.","Saat","Veri alındı"],
+      en:["Installation · Hourly forecast","Chișinău time","Rain / snow","Forecast unavailable. Waiting for fresh data.","Model wind speeds at 10 and 100 m (m/s), 2 m temperature and precipitation. No site multiplier, gusts or site measurements. Not for lift approval.","Time","Retrieved"],
+      ro:["Montaj · Prognoză orară","Ora Chișinăului","Precipitații","Prognoza nu este disponibilă. Se așteaptă date actualizate.","Viteza vântului la 10 și 100 m (m/s), temperatura la 2 m și precipitațiile din model. Fără coeficient local, rafale sau măsurători pe teren. Nu autorizează ridicarea sarcinilor.","Ora","Date preluate"]
+    }[LANG];
+    var sel=$("field-source"),span=$("field-span"),src=D&&D[sel.value];
+    panel.hidden=false;
+    $("field-title").textContent=tr[0];
+    sel.setAttribute("aria-label","ECMWF / ICON / GFS");span.setAttribute("aria-label","24 h / 48 h");
+    var ready=LIVE&&!STALE&&!FAILED&&Date.now()-LAST<5400000&&src&&T[NOW]&&T[NOW].slice(0,13)===wallNow().slice(0,13);
+    $("field-desc").textContent=ready?tr[1]+" · "+tr[6]+" "+stamp(FETCHED)+". "+tr[4]:tr[3];
+    var grid=$("field-grid");grid.innerHTML="";
+    if(!ready)return;
+    function value(key,i){var v=src[key]&&src[key][i];return Number.isFinite(v)?fmt(v,1):"—"}
+    var rows="";
+    for(var i=NOW;i<Math.min(N,NOW+Number(span.value));i++){
+      rows+="<tr><td>"+esc(T[i].slice(8,10)+"."+T[i].slice(5,7)+" "+hh(i))+"</td>"+["10m","100m","temp","prec"].map(function(k){return "<td>"+value(k,i)+"</td>"}).join("")+"</tr>"
+    }
+    grid.innerHTML="<thead><tr>"+[tr[5],"10 m","100 m","°C",tr[2]+" (mm)"].map(function(x){return "<th>"+x+"</th>"}).join("")+"</tr></thead><tbody>"+rows+"</tbody>"
+  }
+  $("field-source").onchange=$("field-span").onchange=fieldWeather;
+  setInterval(fieldWeather,60000);
+  function renderAll(){fieldWeather();applyStatic();status();renderAcc();renderTrk();renderArc();renderBess();renderOps();renderYear();if(!D)return;tabs();hero();tiles();three();days();table();rose();chart();siteView();modelSpread()}
 
   Array.prototype.forEach.call($("lang").querySelectorAll("button"),function(b){
     b.addEventListener("click",function(){
@@ -1329,7 +1369,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     fetch(CFG.url,{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
       clearTimeout(tm);var d=fromApi(j);if(!validApi(d))throw new Error("bad");
       LAST=Date.now();FAILED=false;BAD=false;useData(d,true,wallNow());loadEns();if(!ARCL){ARCL=true;loadArc()}
-    }).catch(function(e){clearTimeout(tm);FAILED=true;BAD=!!(e&&e.message==="bad");status()});
+    }).catch(function(e){clearTimeout(tm);FAILED=true;BAD=!!(e&&e.message==="bad");status();fieldWeather()});
   }
 
   applyStatic();
