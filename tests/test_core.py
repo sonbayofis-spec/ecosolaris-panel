@@ -332,6 +332,25 @@ class TelegramText(unittest.TestCase):
         self.assertLessEqual(self.s["lo"], self.s["e"])
         self.assertGreaterEqual(self.s["hi"], self.s["e"])
 
+    def test_model_with_missing_hours_left_out_of_range(self):
+        """Eksik saati olan GFS 0 kW sayılıp aralığı aşağı çekmemeli; duruş saati de sayılmamalı."""
+        import copy
+        h = copy.deepcopy(self.h)
+        t = h["time"]
+        i0 = t.index(self.now.strftime("%Y-%m-%dT%H:00"))
+        key = tr.MODELS["g"]
+        for name, _ in tr.LEVELS:
+            a = h.get(f"wind_speed_{name}_{key}")
+            if a:
+                for j in range(i0, i0 + 6):
+                    a[j] = None
+        s = tr.summary(h, self.now, 2.50)
+        ok = {m: tr.compute(h, k) for m, k in tr.MODELS.items() if m != "g" and h.get(f"wind_speed_100m_{k}")}
+        e24 = [sum(k[i0:i0 + 24]) / 1000 * tr.NET for _, k in ok.values()]
+        self.assertAlmostEqual(s["lo"], min(e24), places=6)
+        self.assertAlmostEqual(s["hi"], max(e24), places=6)
+        self.assertEqual(s["stop"], self.s["stop"])
+
     def test_messages_in_all_languages_with_and_without_extras(self):
         extras = {"p10": 8.0, "p50": 11.0, "p90": 15.0, "opem_lei": 7900.0, "opem_avg": 4.2}
         for lang in ("tr", "en", "ro"):
