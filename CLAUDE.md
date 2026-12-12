@@ -44,7 +44,7 @@ GitHub'ın zamanlayıcısı Kasım 2026'da saatlik işlerin çoğunu atladı, g�
 
 ## Önemli sayılar ve belirsizlikler
 - Saha katsayısı **×1,14** (rüzgâr hızına). Ölçüme değil tahminlere dayanır; ±0,05 ≈ ±%14 üretim. Panel ×1,05–×1,25 senaryo aralığı da gösterir. Arazi analizi ~×1,03–1,08, Moldova atlası daha yüksek, ülke geneli kapasite faktörü düşük: çelişkili. **Gerçek üretim gelince ilk iş katsayıyı kalibre etmek.**
-- Net verim %92, hava yoğunluğu saatlik (sıcaklıktan). Doğrulama şu an 10 m havalimanı verisiyle, 105 m'yi ve MWh'yi sınamıyor.
+- Net verim %92, hava yoğunluğu saatlik (sıcaklıktan). Doğrulama şu an 10 m havalimanı verisiyle ve ERA5 100 m karşılaştırmasıyla (12.12.2026); gerçek üretimi (MWh) sınamıyor.
 - Gerçek üretim verisi sayaç/şebeke operatöründen elle `actual.csv`'ye girilir.
 
 ## Piyasa bilgisi (kaynak: OPEM, Moldelectrica, ANRE)
@@ -54,10 +54,8 @@ GitHub'ın zamanlayıcısı Kasım 2026'da saatlik işlerin çoğunu atladı, g�
 ## Açık işler
 00. **Aylık normal (`NORM`, panel `norm`) netleştirildi (10.12.2026, yayında):** eski değerler brüttü (toplam 4.674 MWh/yıl; aynı ERA5 hesabı net verimsiz ve profil düzeltmesiz 4.692), "normaline göre %" net tahmini brüt normalle karşılaştırıyordu. Yeni değerler `annual.json` aylık P50 / gün (yıllık 4.103 net). `annual.json` yeniden hesaplanırsa iki dosyada da güncelle. Panel kılavuzundaki f2 metni 10.12.2026'da düzeltildi (kullanıcı onayı): 4,65 GWh brüt, net ≈ 4,1 GWh.
 0. ~~23/25 saatlik günler~~ (10.12.2026, yayında): `mdtime.py` ile çözüldü, bkz. Yapı. 28.03.2027 sabahı panelde fiyat satırı, Arşiv ve BESS planının o gün göründüğünü bir kez kontrol et.
-1. `Üretim takibi` ilk çalışmasını kontrol et (Actions), Telegram saatlik akışı sağlıklı mı.
-2. Piyasa kurallarını doğrula (dengeleme formülü, bildirim saati).
-3. `actual.csv`'ye gerçek üretim girilince katsayıyı kalibre et, aralığı daralt.
-4. İstenirse Telegram raporuna da belirsizlik aralığı ekle.
+1. Piyasa kurallarını doğrula (dengeleme formülü, bildirim saati).
+2. `actual.csv`'ye gerçek üretim girilince katsayıyı kalibre et, aralığı daralt.
 
 ## Ortam notları
 - Birden çok bilgisayardan çalışılıyor: işe başlamadan önce **Fetch/Pull origin**.
