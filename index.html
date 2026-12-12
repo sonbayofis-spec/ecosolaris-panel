@@ -410,6 +410,12 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   <section class="panel" id="s-arc" hidden>
     <h2 data-i="arc_title"></h2>
     <p class="d" data-i="arc_desc"></p>
+    <div id="fc-change" hidden style="margin:18px 0;padding:14px;border-radius:14px;background:var(--soft)">
+      <h3 id="fc-change-title"></h3>
+      <p class="d" id="fc-change-note" style="margin:8px 0"></p>
+      <div class="tw"><table class="acct" id="fc-change-grid" style="width:100%;min-width:0"></table></div>
+      <p id="fc-change-peak" style="font-size:13px;line-height:1.7;margin:10px 0 0"></p>
+    </div>
     <div class="accm" id="arc-m"></div>
     <div id="arc-mon"></div>
     <details class="bdet" id="arc-inv"><summary data-i="inv_title"></summary>
@@ -962,7 +968,49 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     Promise.all(days.map(function(d){return Promise.all([d>=ARC_FIRST_F?get("data/forecast/"+d+".json"):null,get("data/prices/"+d+".json")]).then(function(r){return {date:d,f:r[0],p:r[1]}})})).then(function(a){ARC=a.filter(function(x){return x.f||x.p});renderArc()});
   }
   function arcFc(f){if(!f||!f.kw||!f.kw.e||!okDay(f.kw.e,f.delivery))return null;var s=0;f.kw.e.forEach(function(v){s+=v||0});return s/1000*(f.net||CFG.net)}
+  function revisionRows(f,idx){
+    var out=[];
+    if(!f||!f.kw||!Array.isArray(f.times)||!Number.isFinite(f.net)||f.net<=0||f.net>1||
+       idx.length!==dayHours(f.delivery)||f.times.length!==idx.length||
+       !idx.every(function(i,j){return T[i].slice(0,10)===f.delivery&&hh(i)===f.times[j]}))return out;
+    ["e","i","g"].forEach(function(m){
+      var old=f.kw[m],x=C[m];
+      if(!x||!Array.isArray(old)||old.length!==idx.length)return;
+      var a=0,b=0,peak=null;
+      for(var j=0;j<idx.length;j++){
+        var i=idx[j];
+        if(!Number.isFinite(old[j])||old[j]<0||!Number.isFinite(x.rew[i])||!Number.isFinite(x.kw[i]))return;
+        var u=old[j]*f.net,v=x.kw[i]*CFG.net;
+        a+=u;b+=v;
+        if(!peak||Math.abs(v-u)>Math.abs(peak.delta))peak={time:hh(i),delta:v-u}
+      }
+      out.push({name:{e:"ECMWF",i:"ICON",g:"GFS"}[m],saved:a/1000,current:b/1000,diff:(b-a)/1000,peak:peak})
+    });
+    return out
+  }
+  function renderRevision(){
+    var el=$("fc-change");el.hidden=true;
+    if(!LIVE||STALE||FAILED||!T[NOW]||Date.now()-LAST>5400000||!ARC)return;
+    var date=isoShift(T[NOW].slice(0,10),1),item=ARC.find(function(r){return r.date===date}),day=DAYS.find(function(d){return d.key===date});
+    if(!item||!item.f||item.f.delivery!==date||!day||!item.f.issued)return;
+    var f=item.f,rows=revisionRows(f,day.idx);
+    if(!rows.length)return;
+    var l={
+      tr:["Yarın için tahmin nasıl değişti?","Kayıt","Güncel","Fark","En büyük saatlik değişim","Net enerji (MWh). Yalnızca tüm saatleri eşleşen modeller gösterilir. Fark, iki tahmin arasındaki değişimi gösterir. Gerçek üretim henüz ölçülmüyor.","Geç kayıt"],
+      en:["How has tomorrow’s forecast changed?","Saved","Latest","Change","Largest hourly change","Net energy (MWh). Only models with complete matching hours are shown. Changes compare two forecasts. Actual generation is not yet measured.","Late record"],
+      ro:["Cum s-a schimbat prognoza pentru mâine?","Salvat","Actual","Diferență","Cea mai mare schimbare orară","Energie netă (MWh). Sunt afișate doar modelele cu toate orele corespunzătoare. Diferența compară două prognoze. Producția reală nu se măsoară încă.","Înregistrare tardivă"]
+    }[LANG];
+    function signed(x,n){return (x>0?"+":"")+fmt(x,n)}
+    $("fc-change-title").textContent=l[0]+" · "+date.slice(8)+"."+date.slice(5,7);
+    $("fc-change-note").textContent=(f.late?l[6]:l[1])+" "+stamp(f.issued)+" · "+l[2]+" "+stamp(FETCHED)+". "+l[5];
+    $("fc-change-grid").innerHTML="<thead><tr><th></th><th>"+l[1]+"</th><th>"+l[2]+"</th><th>"+l[3]+"</th></tr></thead><tbody>"+rows.map(function(r){
+      return "<tr><td>"+r.name+"</td><td>"+fmt(r.saved,3)+"</td><td>"+fmt(r.current,3)+"</td><td><b>"+signed(r.diff,3)+"</b></td></tr>"
+    }).join("")+"</tbody>";
+    $("fc-change-peak").textContent=l[4]+" · "+rows.map(function(r){return r.name+" "+(Math.abs(r.peak.delta)<.05?"≈ 0 kW":r.peak.time+" ("+signed(r.peak.delta,1)+" kW)")}).join(" · ");
+    el.hidden=false
+  }
   function renderArc(){
+    renderRevision();
     var s=$("s-arc");if(!s)return;
     var nb=document.querySelector('#snav [data-go="s-arc"]'); // veri yoksa menüde ölü düğme kalmasın
     if(!ARC||!ARC.length){s.hidden=true;if(nb)nb.hidden=true;return}
@@ -1368,8 +1416,8 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     var ctl=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},12000);
     fetch(CFG.url,{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
       clearTimeout(tm);var d=fromApi(j);if(!validApi(d))throw new Error("bad");
-      LAST=Date.now();FAILED=false;BAD=false;useData(d,true,wallNow());loadEns();if(!ARCL){ARCL=true;loadArc()}
-    }).catch(function(e){clearTimeout(tm);FAILED=true;BAD=!!(e&&e.message==="bad");status();fieldWeather()});
+      LAST=Date.now();FAILED=false;BAD=false;useData(d,true,wallNow());loadEns();if(!ARCL||!ARC||!ARC.some(function(a){return a.f&&a.date===isoShift(T[NOW].slice(0,10),1)})){ARCL=true;loadArc()}
+    }).catch(function(e){clearTimeout(tm);FAILED=true;BAD=!!(e&&e.message==="bad");status();fieldWeather();renderRevision()});
   }
 
   applyStatic();
