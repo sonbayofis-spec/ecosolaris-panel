@@ -25,7 +25,7 @@ const FIXED = Date.UTC(Y, M - 1, D, H - 2, Mi);
 
 const cache = {};
 const makeEl = (id) => ({
-  id, className: "", innerHTML: "", textContent: "", hidden: false, style: {}, dataset: {}, value: "", disabled: false,
+  id, className: "", innerHTML: "", textContent: "", hidden: false, style: {}, dataset: {}, value: "", disabled: false, children: [],
   classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
   addEventListener() {}, removeEventListener() {}, setAttribute() {}, getAttribute() { return null; }, appendChild() {},
   focus() {}, click() {}, scrollIntoView() {}, closest() { return null; },

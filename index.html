@@ -1338,6 +1338,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       var b=document.createElement("button");b.type="button";b.textContent=fmt(k,2);
       b.value=Math.round(100*k);b.onclick=function(){slider.value=b.value;draw()};presets.appendChild(b)
     });
+    function cd(x,n){return x.toFixed(n).replace(".",LANG==="en"?".":",")} // Excel TR/RO: ondalık virgül (arcCsv ile aynı)
     function draw(){
       var k=Number(slider.value)/100, kw=scen(D.e,k), base=0, alt=0, good=0, body="";
       rows=[["Local_time","UTC","Base_factor","Scenario_factor","Base_net_kW","Scenario_net_kW","Delta_kW","Status"]];
@@ -1346,7 +1347,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       for(var i=NOW;i<Math.min(NOW+24,N);i++){
         var v=C.e.rew[i],a=C.e.kw[i]*CFG.net,b=kw[i]*CFG.net,ok=Number.isFinite(v)&&Number.isFinite(a)&&Number.isFinite(b);
         if(ok){base+=a;alt+=b;good++}
-        rows.push([T[i],Number.isFinite(EP[i])?new Date(EP[i]).toISOString():"",CFG.site,k,ok?a.toFixed(3):"",ok?b.toFixed(3):"",ok?(b-a).toFixed(3):"",ok?"OK":"MISSING"]);
+        rows.push([T[i],Number.isFinite(EP[i])?new Date(EP[i]).toISOString():"",cd(CFG.site,2),cd(k,2),ok?cd(a,3):"",ok?cd(b,3):"",ok?cd(b-a,3):"",ok?"OK":"MISSING"]);
         body+="<tr"+(ok?"":" data-gap")+"><td>"+T[i].slice(5,10).replace(/[^0-9-]/g,"")+" "+hh(i).replace(/[^0-9:]/g,"")+"</td>"+(ok?[a,b,b-a].map(function(x){return "<td>"+fmt(x,1)+"</td>"}).join(""):'<td colspan="3">'+tr[11]+'</td>')+"</tr>"
       }
       put("info","ECMWF · "+(LIVE&&!STALE&&!FAILED?tr[13]:tr[12])+" · "+T[NOW].slice(0,10)+" "+hh(NOW)+" · "+(STALE?"24 h":tr[1])+" · "+good+"/24 "+tr[2]);
