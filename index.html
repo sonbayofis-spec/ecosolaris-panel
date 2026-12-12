@@ -6,7 +6,7 @@
 <style>
 :root{
   --bg:#F2F6F4; --panel:#FFFFFF; --fg:#11292A; --muted:#5B7370; --line:#E1EAE7; --soft:#F5F9F7;
-  --accent:#16806C; --accent-soft:#DDF0EA; --m2:#8A63C4; --m3:#3A78C2; --low:#C9811F; --bad:#B9472F; --good:#16806C;
+  --accent:#16806C; --accent-soft:#DDF0EA; --m2:#8A63C4; --m3:#3A78C2; --low:#C9811F; --chip-calm:#4F6B85; --bad:#B9472F; --good:#16806C;
   --hero:#E6F3EE; --hero2:#F4FAF7; --hill:#CFE6DC; --hill2:#BCDCCF;
   --blade:#FFFFFF; --blade-edge:#8EA7A0; --tower-a:#FFFFFF; --tower-b:#C5D6D1;
   --top:#0F2A2A; --top-fg:#E8F3F0; --top-muted:#93B2AB; --band:#16806C;
@@ -17,7 +17,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#091513; --panel:#10221F; --fg:#E3F0EC; --muted:#8FAAA4; --line:#1D3530; --soft:#0D1D1A;
-    --accent:#45C7AB; --accent-soft:#123730; --m2:#B9A0EC; --m3:#86B6F2; --low:#E4A64F; --bad:#E88A75; --good:#45C7AB;
+    --accent:#45C7AB; --accent-soft:#123730; --m2:#B9A0EC; --m3:#86B6F2; --low:#E4A64F; --chip-calm:#9DB8CF; --bad:#E88A75; --good:#45C7AB;
     --hero:#10302A; --hero2:#0C211D; --hill:#16403A; --hill2:#1B4B43;
     --blade:#E6F0ED; --blade-edge:#6F8D86; --tower-a:#D9E6E2; --tower-b:#8EA7A0;
     --top:#050E0C; --top-fg:#E3F0EC; --top-muted:#7E9D96; --band:#45C7AB;
@@ -26,7 +26,7 @@
 }
 :root[data-theme="dark"]{
     --bg:#091513; --panel:#10221F; --fg:#E3F0EC; --muted:#8FAAA4; --line:#1D3530; --soft:#0D1D1A;
-    --accent:#45C7AB; --accent-soft:#123730; --m2:#B9A0EC; --m3:#86B6F2; --low:#E4A64F; --bad:#E88A75; --good:#45C7AB;
+    --accent:#45C7AB; --accent-soft:#123730; --m2:#B9A0EC; --m3:#86B6F2; --low:#E4A64F; --chip-calm:#9DB8CF; --bad:#E88A75; --good:#45C7AB;
     --hero:#10302A; --hero2:#0C211D; --hill:#16403A; --hill2:#1B4B43;
     --blade:#E6F0ED; --blade-edge:#6F8D86; --tower-a:#D9E6E2; --tower-b:#8EA7A0;
     --top:#050E0C; --top-fg:#E3F0EC; --top-muted:#7E9D96; --band:#45C7AB;
@@ -77,8 +77,8 @@ section[id]{scroll-margin-top:64px}
 .chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
 .chip.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 55%,transparent)}
-.chip.mid{color:var(--low);border-color:color-mix(in srgb,var(--low) 55%,transparent)}
-.chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.chip.mid{color:var(--chip-calm);border-color:color-mix(in srgb,var(--chip-calm) 45%,transparent)}
+.chip.bad{color:var(--chip-calm);border-color:color-mix(in srgb,var(--chip-calm) 45%,transparent)}
 .scene{position:relative;align-self:stretch;margin:-30px -30px -26px 0;min-height:230px}
 .scene svg{position:absolute;inset:auto 0 0 0;width:100%;height:100%;overflow:hidden}
 .rotor{transform-box:fill-box;transform-origin:center}
