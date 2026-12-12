@@ -26,6 +26,9 @@ CHUNK = 5                         # istek başına yıl
 PROFILE_CORR = 1 / 1.023          # yalnızca 10+100 m profil düzeltmesi (bkz. üst açıklama)
 SCEN = [1.05, 1.25]               # saha katsayısı senaryoları
 Z90 = 1.2816
+# Tek türbinde arıza/bakım duruşunun yıldan yıla oynaklığı (enerjiye oran). Kaggle: 3× Vestas V100 2 MW,
+# 2020–2024, 15 türbin-yıl, teknik duruş kaybının standart sapması %4,7 (12.12.2026). Yalnızca P90 "duruş dahil" satırında.
+AVAIL_SD = 0.047
 URL = ("https://archive-api.open-meteo.com/v1/archive?latitude=46.8932&longitude=28.6946"
        "&start_date={a}-01-01&end_date={b}-12-31&hourly=wind_speed_10m,wind_speed_100m,temperature_2m"
        "&wind_speed_unit=ms&models=era5&timezone=Europe%2FChisinau")
@@ -124,6 +127,7 @@ def build(h):
         "p50": round(p50, 1), "sd": round(sd, 1), "cov": round(sd / p50, 4),
         "p90_1y": round(p50 - Z90 * sd, 1), "p90_10y": round(p50 - Z90 * sd / math.sqrt(10), 1),
         "p10_1y": round(p50 + Z90 * sd, 1),
+        "p90_1y_av": round(p50 * (1 - Z90 * math.hypot(sd / p50, AVAIL_SD)), 1), "avail_sd": AVAIL_SD,
         "cf_p50": round(p50 / (2.0 * 8766), 4),
         "min": min(rows, key=lambda r: r["mwh"]), "max": max(rows, key=lambda r: r["mwh"]),
         "last10_mean": round(last10, 1),

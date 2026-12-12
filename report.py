@@ -38,6 +38,7 @@ L = {
   p50="P50 (beklenen)", p50_d="Ortalama yıl; yılların yarısı bunun üstünde",
   p90_10="P90 (10 yıl ortalaması)", p90_10d="10 yılın ortalamasının %90 olasılıkla aşacağı değer",
   p90_1="P90 (tek yıl)", p90_1d="Kötü rüzgâr yılı; 10 yılda 1 bunun altına iner",
+  p90_1av="P90 (tek yıl, duruşlar dahil)", p90_1avd="Rüzgâra ek olarak arıza/bakım duruşu oynaklığı (σ %4,7, Kaggle: Vestas V100 verisi)",
   p10_1="P10 (tek yıl)", p10_1d="İyi rüzgâr yılı; 10 yılda 1 bunun üstüne çıkar",
   worst="En kötü yıl ({y})", best="En iyi yıl ({y})", hist="Geçmiş veride gerçekleşen",
   last10="Son 10 yıl ortalaması", sc="Saha katsayısı belirsizliği (en büyük belirsizlik)",
@@ -74,6 +75,7 @@ L = {
   p50="P50 (expected)", p50_d="Average year; half of the years are above it",
   p90_10="P90 (10-year average)", p90_10d="Exceeded by the 10-year average with 90% probability",
   p90_1="P90 (single year)", p90_1d="Poor wind year; 1 year in 10 falls below it",
+  p90_1av="P90 (single year, incl. downtime)", p90_1avd="Adds year-to-year fault/maintenance downtime variability to wind (σ 4.7%, Kaggle: Vestas V100 data)",
   p10_1="P10 (single year)", p10_1d="Good wind year; 1 year in 10 rises above it",
   worst="Worst year ({y})", best="Best year ({y})", hist="Occurred in the historical data",
   last10="Last 10 years average", sc="Site factor uncertainty (the largest uncertainty)",
@@ -110,6 +112,7 @@ L = {
   p50="P50 (așteptat)", p50_d="An mediu; jumătate din ani sunt peste",
   p90_10="P90 (media pe 10 ani)", p90_10d="Depășit de media pe 10 ani cu probabilitate de 90%",
   p90_1="P90 (un singur an)", p90_1d="An slab de vânt; 1 an din 10 scade sub",
+  p90_1av="P90 (un singur an, cu opriri)", p90_1avd="Adaugă variabilitatea anuală a opririlor pentru avarii/mentenanță (σ 4,7%, Kaggle: date Vestas V100)",
   p10_1="P10 (un singur an)", p10_1d="An bun de vânt; 1 an din 10 urcă peste",
   worst="Cel mai slab an ({y})", best="Cel mai bun an ({y})", hist="Realizat în datele istorice",
   last10="Media ultimilor 10 ani", sc="Incertitudinea coeficientului de amplasament (cea mai mare)",
@@ -244,7 +247,9 @@ def build(lang, A, days, fx):
     hdr(ws, 10, [t["c_case"], t["c_mwh"], t["c_cf"], t["c_lei"], t["c_eur"], t["c_opem"], t["c_mean"]])
     sc = A["scenarios"]
     rows = [(t["p50"], A["p50"], t["p50_d"], True), (t["p90_10"], A["p90_10y"], t["p90_10d"], False),
-            (t["p90_1"], A["p90_1y"], t["p90_1d"], False), (t["p10_1"], A["p10_1y"], t["p10_1d"], False),
+            (t["p90_1"], A["p90_1y"], t["p90_1d"], False)] + (
+           [(t["p90_1av"], A["p90_1y_av"], t["p90_1avd"], False)] if "p90_1y_av" in A else []) + [
+            (t["p10_1"], A["p10_1y"], t["p10_1d"], False),
             (t["worst"].format(y=A["min"]["year"]), A["min"]["mwh"], t["hist"], False),
             (t["best"].format(y=A["max"]["year"]), A["max"]["mwh"], t["hist"], False),
             (t["last10"], A["last10_mean"], t["hist"], False)]

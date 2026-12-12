@@ -199,7 +199,9 @@ def summary(h, now, price):
     i0 = t.index(key) if key in t else 0
     i1 = min(i0 + 24, len(t))
     hub, kw = res["e"]
-    e24 = {m: sum(k[i0:i1]) / 1000 * NET for m, (_, k) in res.items()}
+    # Eksik saati olan alternatif model (ICON/GFS) aralığa girmez: eksik saat 0 kW sayılır, aralığı yanlış genişletirdi.
+    e24 = {m: sum(k[i0:i1]) / 1000 * NET for m, (hb, k) in res.items()
+           if m == "e" or all(x is not None for x in hb[i0:i1])}
     lo, hi = min(e24.values()), max(e24.values())
     spread = (hi - lo) / max(sum(e24.values()) / len(e24), 0.5)
     return {
@@ -208,7 +210,7 @@ def summary(h, now, price):
         "e": e24["e"], "lo": lo, "hi": hi, "lei": e24["e"] * 1000 * price, "llo": lo * 1000 * price, "lhi": hi * 1000 * price,
         "ratio": e24["e"] / NORM[now.month - 1], "agree": 0 if spread < 0.3 else 1 if spread < 0.6 else 2,
         "dir": round((h[f"wind_direction_100m_{MODELS['e']}"][i0] % 360) / 45) % 8,
-        "stop": sum(1 for j in range(i0, i1) if kw[j] <= 0),
+        "stop": sum(1 for j in range(i0, i1) if kw[j] <= 0 and hub[j] is not None),
         "series": [kw[j] for j in range(i0, i1)], "hours": [t[j][11:13] for j in range(i0, i1)],
         **today_sales(t, res, now, price),
     }
