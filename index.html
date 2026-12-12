@@ -219,7 +219,25 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
 }
 </style>
 
-</head><body><div class="top"><div class="wrap">
+<style>
+#s-site .sf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#s-site .sf-grid div{background:var(--soft);border-radius:12px;padding:14px;color:var(--muted);font-size:13px}
+#s-site .sf-grid b{display:block;color:var(--fg);font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums;margin-top:4px}
+#s-site .sf-grid div:nth-child(2){background:var(--accent-soft)}
+#s-site summary{cursor:pointer;font-weight:700;color:var(--accent);padding-top:15px}
+.sf-controls,#sf-preset{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sf-controls{margin:18px 0 10px}
+#sf-slider{min-width:120px;flex:1;accent-color:var(--accent);max-width:100%}
+#s-site button{border-radius:12px;border:1px solid var(--line);padding:9px 12px;background:var(--soft);color:var(--fg);cursor:pointer}
+#s-site button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#s-site .tw{max-height:330px;overflow:auto;margin-top:10px}
+#sf-hours{min-width:0;width:100%;font-variant-numeric:tabular-nums}
+#sf-hours th{position:sticky;top:0;background:var(--panel)}
+#sf-hours td,#sf-hours th{text-align:right;padding:8px;font-size:13px}
+#sf-hours td:first-child,#sf-hours th:first-child{text-align:left}
+#sf-hours tr[data-gap]{color:var(--low)}
+@media(max-width:650px){#s-site .sf-grid{grid-template-columns:1fr;gap:5px}#s-site .sf-grid div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px}#s-site .sf-grid b{margin:0}#sf-slider{flex-basis:100%}#sf-hours td,#sf-hours th{padding:6px 3px;font-size:11px}}
+</style></head><body><div class="top"><div class="wrap">
   <div class="brand">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5 11.2 22h1.6L12 10.5"/><path d="M12 9.6c-.6-2.6-.5-5.2.2-7.6.9 2.2 1.1 4.8.6 7.4M12.9 10.4c2.6.6 4.9 1.8 6.6 3.6-2.4.3-4.9-.3-7-1.6M11.2 10.6c-1.8 2-4 3.3-6.5 3.9 1.2-2.1 3.2-3.7 5.7-4.6"/><circle cx="12" cy="10" r="1.1" fill="#fff"/></svg></div>
     <div><b data-i="brand">Ecosolaris Rüzgâr Paneli</b><small>Vestas V90-2.0 MW · 105 m · Pojăreni</small></div>
@@ -272,6 +290,16 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   </section>
 
   <section class="tiles" id="tiles"></section>
+
+  <section class="panel" id="s-site" hidden>
+    <div class="head"><div><h2 id="sf-title"></h2><p class="d" id="sf-info"></p></div></div>
+    <div class="sf-grid" id="sf-results" aria-live="polite"></div>
+    <details id="sf-more"><summary id="sf-open"></summary>
+      <div class="sf-controls"><label for="sf-slider" id="sf-label"></label><input id="sf-slider" type="range" min="100" max="130" step="1" value="105">
+      <div id="sf-preset"></div><button class="pill" type="button" id="sf-csv">CSV ↓</button></div>
+      <p class="d" id="sf-help"></p><div class="tw"><table id="sf-hours"></table></div>
+    </details>
+  </section>
 
   <section class="panel" id="s-ops">
     <div class="head"><div><h2 data-i="ops_title"></h2><p class="d" data-i="ops_desc"></p></div></div>
@@ -1181,7 +1209,48 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       '<p class="d" style="margin:10px 0 0">'+t("inv_note",{d:m[1]})+'</p>';
   }
   (function(){["inv-m","inv-k","inv-l","inv-x"].forEach(function(id){var e=$(id);if(e)e.addEventListener(id==="inv-m"?"change":"input",invCalc)})})();
-  function renderAll(){applyStatic();status();renderAcc();renderTrk();renderArc();renderBess();renderOps();renderYear();if(!D)return;tabs();hero();tiles();three();days();table();rose();chart()}
+  // Independent sensitivity view. Never write the slider value to CFG or C.
+  function siteView(){
+    var box=$("s-site");
+    if(!D||!D.e||!C.e||NOW<0||NOW>=N){box.hidden=true;return}
+    var tr={
+      tr:["Saha katsayısı","Önümüzdeki 24 saat","geçerli saat","Baz","Senaryo","Net fark","Katsayıyı değiştir ve saatleri incele","Rüzgâr hızı çarpanı","Ana tahmin değişmez. Net güçler %92 verimle hesaplanır. İki yükseklikten az veri olan saatler iki toplamdan da çıkarılır.","Saat","Fark","Eksik","Arşiv","Canlı"],
+      en:["Site factor","Next 24 hours","valid hours","Base","Scenario","Net change","Adjust factor and inspect hours","Wind speed multiplier","The main forecast stays unchanged. Net power uses 92% efficiency. Hours with fewer than two heights are excluded from both totals.","Time","Change","Missing","Snapshot","Live"],
+      ro:["Coeficient de amplasament","Următoarele 24 de ore","ore valide","Bază","Scenariu","Diferență netă","Ajustează coeficientul și verifică orele","Multiplicatorul vitezei vântului","Prognoza principală rămâne neschimbată. Puterea netă folosește un randament de 92%. Orele cu date la mai puțin de două înălțimi sunt excluse din ambele totaluri.","Ora","Diferență","Lipsă","Arhivă","Live"]
+    }[LANG];
+    var slider=$("sf-slider"), presets=$("sf-preset"), rows=[];
+    function put(id,v){$("sf-"+id).textContent=v}
+    put("title",tr[0]);put("open",tr[6]);put("help",tr[8]);
+    presets.innerHTML="";
+    [CFG.siteLo,CFG.site,CFG.siteHi].forEach(function(k){
+      var b=document.createElement("button");b.type="button";b.textContent=fmt(k,2);
+      b.value=Math.round(100*k);b.onclick=function(){slider.value=b.value;draw()};presets.appendChild(b)
+    });
+    function draw(){
+      var k=Number(slider.value)/100, kw=scen(D.e,k), base=0, alt=0, good=0, body="";
+      rows=[["Local_time","UTC","Base_factor","Scenario_factor","Base_net_kW","Scenario_net_kW","Delta_kW","Status"]];
+      put("label",tr[7]+" × "+fmt(k,2));
+      Array.from(presets.children).forEach(function(b){b.setAttribute("aria-pressed",String(b.value===slider.value))});
+      for(var i=NOW;i<Math.min(NOW+24,N);i++){
+        var v=C.e.rew[i],a=C.e.kw[i]*CFG.net,b=kw[i]*CFG.net,ok=Number.isFinite(v)&&Number.isFinite(a)&&Number.isFinite(b);
+        if(ok){base+=a;alt+=b;good++}
+        rows.push([T[i],Number.isFinite(EP[i])?new Date(EP[i]).toISOString():"",CFG.site,k,ok?a.toFixed(3):"",ok?b.toFixed(3):"",ok?(b-a).toFixed(3):"",ok?"OK":"MISSING"]);
+        body+="<tr"+(ok?"":" data-gap")+"><td>"+T[i].slice(5,10).replace(/[^0-9-]/g,"")+" "+hh(i).replace(/[^0-9:]/g,"")+"</td>"+(ok?[a,b,b-a].map(function(x){return "<td>"+fmt(x,1)+"</td>"}).join(""):'<td colspan="3">'+tr[11]+'</td>')+"</tr>"
+      }
+      put("info","ECMWF · "+(LIVE&&!STALE&&!FAILED?tr[13]:tr[12])+" · "+T[NOW].slice(0,10)+" "+hh(NOW)+" · "+(STALE?"24 h":tr[1])+" · "+good+"/24 "+tr[2]);
+      $("sf-info").style.color=good<24?"var(--low)":"";
+      function card(label,x){return "<div>"+label+"<b>"+(good?(x>0&&label===tr[5]?"+":"")+fmt(x/1000,3)+" MWh":"—")+"</b></div>"}
+      $("sf-results").innerHTML=card(tr[3]+" × "+fmt(CFG.site,2),base)+card(tr[4]+" × "+fmt(k,2),alt)+card(tr[5],alt-base);
+      $("sf-hours").innerHTML="<thead><tr>"+[tr[9],tr[3]+" kW",tr[4]+" kW",tr[10]+" kW"].map(function(x){return "<th>"+x+"</th>"}).join("")+"</tr></thead><tbody>"+body+"</tbody>"
+    }
+    slider.oninput=draw;
+    $("sf-csv").onclick=function(){
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(function(r){return r.join(";")}).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+      a.download="Ecosolaris_"+T[NOW].slice(0,10)+"_"+slider.value+".csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)
+    };
+    draw();box.hidden=false
+  }
+  function renderAll(){applyStatic();status();renderAcc();renderTrk();renderArc();renderBess();renderOps();renderYear();if(!D)return;tabs();hero();tiles();three();days();table();rose();chart();siteView()}
 
   Array.prototype.forEach.call($("lang").querySelectorAll("button"),function(b){
     b.addEventListener("click",function(){
