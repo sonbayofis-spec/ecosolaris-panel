@@ -42,6 +42,8 @@ AUX_KW = 0.0                          # yardımcı sistem (HVAC, BMS) ortalama t
 CAPEX_EUR = (800_000, 1_000_000, 1_250_000)  # geri dönüş süresi için senaryo; gerçek sistem bedeli bekleniyor
 SCENARIOS = ("opem", "opem_ea", "ropex", "ropex_ea", "opem_ropex", "fixed")
 EST_DAYS = 7
+MULTI_H = (1, 2, 3)                   # çok günlük ufuk (gün)
+MULTI_RESERVE = 0.45                  # dengesizlik rezervi senaryosu, MWh (kullanılabilir kapasitenin %10'u)
 
 
 def wear_eur_per_mwh(capex_eur, cycles, cap_mwh=bess.E_MWH, dod=bess.USABLE, eol_soh=0.70):
@@ -126,6 +128,48 @@ def day_scenarios(d, wind, rate, wears=WEAR_EUR):
     return out
 
 
+def multi_day_sim(days, rate, horizon=2, wear_eur=0.0, reserve=0.0):
+    """ECO-08 simülasyonu: art arda günlerde ufku `horizon` gün olan plan; her gün yalnızca ilk günün kararı uygulanır,
+    doluluk ertesi güne taşınır. O günün fiyatı OPEM (bugünkü planla aynı bilgi), sonraki günler o güne kadar bilinen
+    fiyatların 7 gün ortalaması. Rüzgâr: kayıtlı gün öncesi tahminler (sonraki günler için gerçekte daha uzun vadeli
+    tahmin kullanılır; bu, sonucu biraz iyimser yapar). reserve: dengesizlik için sürekli tutulan alt doluluk (MWh).
+    days: [(gün, rüzgâr)] ardışık, 24 saatlik. Döndürür: {extra, wear, net, discharged, days, end_soc}."""
+    spread = SPREAD_EUR * rate
+    wear = wear_eur * rate
+    soc, tot = reserve, {"extra": 0.0, "wear": 0.0, "discharged": 0.0, "days": 0}
+    for k, (d, w) in enumerate(days):
+        op = opem_day(d)
+        if not op or len(op) != 24 or len(w) != 24:
+            continue
+        wind, price = list(w), [p - spread for p in op]
+        for j in range(1, horizon):
+            if k + j >= len(days):
+                break
+            nd, nw = days[k + j]
+            if date.fromisoformat(nd) != date.fromisoformat(d) + timedelta(days=j):
+                break   # ardışık değil: ufuk kısalır
+            est = estimate(nd, lambda x: opem_day(x) if x <= d else None)
+            if not est or len(est) != 24 or len(nw) != 24:
+                break
+            wind += list(nw)
+            price += [p - spread for p in est]
+        r = bess.plan_multi(wind, price, soc0=soc, soc_min=reserve, end_min=reserve, wear=wear)
+        if r is None:
+            continue
+        c, dd, socs = r
+        pay = [p - spread for p in op]
+        tot["extra"] += sum((dd[h] - c[h]) * pay[h] for h in range(24))
+        tot["wear"] += sum(dd[:24]) * wear
+        tot["discharged"] += sum(dd[:24])
+        tot["days"] += 1
+        soc = socs[23]
+        if k + 1 < len(days) and date.fromisoformat(days[k + 1][0]) != date.fromisoformat(d) + timedelta(days=1):
+            soc = reserve   # kayıt boşluğu: taşınan enerji bilinmiyor, sıfırdan başla
+    tot["net"] = tot["extra"] - tot["wear"]
+    tot["end_soc"] = soc
+    return {k: round(v, 3) if isinstance(v, float) else v for k, v in tot.items()}
+
+
 def strip(r):
     return {k: v for k, v in r.items() if not k.startswith("_")}
 
@@ -170,6 +214,13 @@ def main(today=None, out="bess_econ.json"):
             annual.setdefault(s, {})[w] = {
                 "net_year": round(per_day * 365), "efc_year": round(a["efc"] / a["days"] * 365, 1),
                 "payback_years": {str(c): (round(c * rate / (per_day * 365), 1) if per_day > 0 else None) for c in CAPEX_EUR}}
+    seq = [(d, bess.wind_mwh(d)) for d, _ in full]
+    seq = [(d, w) for d, w in seq if w and len(w) == 24]
+    multi = {}
+    for h in MULTI_H:
+        for w in (0.0, 30.0):
+            for rv in (0.0, MULTI_RESERVE):
+                multi[f"h{h * 24}_w{int(w)}_r{rv:g}"] = multi_day_sim(seq, rate, h, w, rv)
     res = {
         "updated": datetime.now(TZ).strftime("%Y-%m-%dT%H:%M"), "simulation": True,
         "note": "Simülasyon: kayıtlı gün öncesi tahmin ile; gerçekleşmiş gelir değildir. ropex = üst sınır (fiyat sonradan açıklanır).",
@@ -178,6 +229,8 @@ def main(today=None, out="bess_econ.json"):
                    "e_mwh": bess.E_MWH, "usable": bess.USABLE, "rte": bess.RTE, "limit_mw": bess.LIMIT_MW},
         "days_compared": len(full), "first": full[0][0] if full else None, "last": full[-1][0] if full else None,
         "total": total, "annualized": annual,
+        "multi_day": {"note": "ECO-08: ufuk 24/48/72 saat, doluluk ertesi güne taşınır; yalnızca 24 saatlik günler. "
+                              "h24_w0_r0 günlük planla aynı olmalı (kontrol).", "reserve_mwh": MULTI_RESERVE, "runs": multi},
         "weekly": summarize(full, lambda d: "%d-W%02d" % date.fromisoformat(d).isocalendar()[:2]),
         "monthly": summarize(full, lambda d: d[:7]),
         "daily": {d: sc for d, sc in rows},

@@ -146,6 +146,66 @@ thin = Side(style="thin", color="D0D5DD")
 BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
 
 
+# Hassasiyet sayfası (ECO-11 P90 risk bileşenleri, ECO-12 finansal hassasiyet), 13.12.2026
+H = {
+ "tr": dict(
+  sheet="Hassasiyet",
+  r_title="P90 risk bileşenleri (yıllık üretim belirsizliği)",
+  r_hdr=["Bileşen", "σ (P50'nin %'si)", "Panel P90'ına dahil mi", "Kaynak / varsayım"],
+  r_rows=[("Yıldan yıla rüzgâr", "evet", "ERA5 2001–2025, yıllar arası standart sapma"),
+          ("Teknik kullanılabilirlik (duruşlar)", "yalnızca \"duruşlar dahil\" satırında", "Kaggle Vestas V100 SCADA, yıllık duruş oynaklığı"),
+          ("Saha katsayısı (×1,05–×1,25)", "hayır, senaryo", "Varsayım: aralık ≈ P5–P95 kabul edildi; ölçülmedi"),
+          ("Elektriksel ve diğer kayıplar (net %87–93)", "hayır", "Varsayım: aralık ≈ P5–P95; Kaggle analizi")],
+  r_tot1="Toplam σ, tek yıl", r_tot10="Toplam σ, 10 yıl ortalaması", r_p90_1="P90 tek yıl, tüm bileşenler (MWh)",
+  r_p90_10="P90 10 yıl, tüm bileşenler (MWh)",
+  r_note="Bileşenler bağımsız varsayılıp kareleri toplanır. 10 yıl ortalamasında rüzgâr ve duruş oynaklığı √10 ile küçülür, saha katsayısı ve kayıplar küçülmez. Sarı σ hücrelerini değiştirebilirsiniz. Bu tablo bağımsız enerji üretim ekspertizinin yerine geçmez.",
+  s_title="Gelir hassasiyeti (yıllık, lei)", s_hdr=["Değişken", "Düşük", "Temel", "Yüksek", "Gelir, düşük", "Gelir, temel", "Gelir, yüksek", "Fark (yüksek − düşük)", "Not"],
+  s_price="Satış fiyatı (lei/kWh)", s_prod="Yıllık üretim (MWh: P90 tek yıl / P50 / P10)", s_site="Saha katsayısı (MWh: ×1,05 / ×1,14 / ×1,25)",
+  s_loss="Net verim (%87 / %92 / %93)", s_av="Kullanılabilirlik (duruş σ ±1,28)", s_imb="Dengesizlik maliyeti (gelirin %'si)",
+  s_bess="BESS net katkısı (lei/yıl)", s_deg="BESS kapasite kaybı (ömür ortalaması)",
+  n_price="Özet sayfasındaki fiyat temel", n_imb="Varsayım; mevzuat ve sözleşme doğrulanmadı", n_bess="Yalnızca piyasa endeksli satışta; sabit fiyatta batarya ek gelir getirmez. Düşük: fiyat bilinmeden + yıpranma 30 EUR/MWh; temel: fiyat bilinmeden; yüksek: OPEM fiyatı bilinerek. Simülasyon ({n} gün, yıla çevrildi)",
+  n_deg="Temel BESS katkısı, kapasite kaybıyla (%15 ve %0)", n_gen="Varsayım",
+  foot="Gelir: üretim × satış fiyatı (Özet sayfası). BESS satırları bu gelire eklenir. Rakamlar modeldir; sayaç verisi gelince yeniden hesaplanır."),
+ "en": dict(
+  sheet="Sensitivity",
+  r_title="P90 risk components (annual production uncertainty)",
+  r_hdr=["Component", "σ (% of P50)", "In the panel's P90", "Source / assumption"],
+  r_rows=[("Year-to-year wind", "yes", "ERA5 2001–2025, inter-annual standard deviation"),
+          ("Technical availability (downtime)", "only in the \"including downtime\" row", "Kaggle Vestas V100 SCADA, annual downtime variability"),
+          ("Site factor (×1.05–×1.25)", "no, scenario", "Assumption: range taken as ≈ P5–P95; not measured"),
+          ("Electrical and other losses (net 87–93%)", "no", "Assumption: range ≈ P5–P95; Kaggle analysis")],
+  r_tot1="Total σ, single year", r_tot10="Total σ, 10-year average", r_p90_1="P90 single year, all components (MWh)",
+  r_p90_10="P90 10 years, all components (MWh)",
+  r_note="Components are assumed independent and added in quadrature. Over a 10-year average, wind and downtime variability shrink by √10; site factor and losses do not. You can change the yellow σ cells. This table does not replace an independent energy yield assessment.",
+  s_title="Revenue sensitivity (annual, lei)", s_hdr=["Variable", "Low", "Base", "High", "Revenue, low", "Revenue, base", "Revenue, high", "Spread (high − low)", "Note"],
+  s_price="Sales price (lei/kWh)", s_prod="Annual production (MWh: P90 single year / P50 / P10)", s_site="Site factor (MWh: ×1.05 / ×1.14 / ×1.25)",
+  s_loss="Net efficiency (87% / 92% / 93%)", s_av="Availability (downtime σ ±1.28)", s_imb="Imbalance cost (% of revenue)",
+  s_bess="BESS net contribution (lei/year)", s_deg="BESS capacity fade (lifetime average)",
+  n_price="Base is the price on the Summary sheet", n_imb="Assumption; regulation and contract not verified", n_bess="Only with market-indexed sales; at a fixed price the battery adds no revenue. Low: price unknown + wear 30 EUR/MWh; base: price unknown; high: OPEM price known. Simulation ({n} days, annualised)",
+  n_deg="Base BESS contribution with capacity fade (15% and 0%)", n_gen="Assumption",
+  foot="Revenue: production × sales price (Summary sheet). BESS rows add to this revenue. Figures are modelled; they will be recalculated once meter data arrives."),
+ "ro": dict(
+  sheet="Senzitivitate",
+  r_title="Componentele de risc P90 (incertitudinea producției anuale)",
+  r_hdr=["Componentă", "σ (% din P50)", "Inclus în P90 din panou", "Sursă / ipoteză"],
+  r_rows=[("Vântul de la an la an", "da", "ERA5 2001–2025, abaterea standard între ani"),
+          ("Disponibilitate tehnică (opriri)", "doar în rândul \"cu opriri\"", "Kaggle Vestas V100 SCADA, variabilitatea anuală a opririlor"),
+          ("Coeficientul de amplasament (×1,05–×1,25)", "nu, scenariu", "Ipoteză: intervalul ≈ P5–P95; nemăsurat"),
+          ("Pierderi electrice și altele (net 87–93%)", "nu", "Ipoteză: interval ≈ P5–P95; analiza Kaggle")],
+  r_tot1="σ total, un an", r_tot10="σ total, media pe 10 ani", r_p90_1="P90 un an, toate componentele (MWh)",
+  r_p90_10="P90 10 ani, toate componentele (MWh)",
+  r_note="Componentele se presupun independente și se adună pătratic. Pentru media pe 10 ani, variabilitatea vântului și a opririlor scade cu √10; coeficientul de amplasament și pierderile nu. Puteți modifica celulele galbene σ. Tabelul nu înlocuiește o expertiză independentă a producției.",
+  s_title="Senzitivitatea veniturilor (anual, lei)", s_hdr=["Variabilă", "Scăzut", "Bază", "Ridicat", "Venit, scăzut", "Venit, bază", "Venit, ridicat", "Diferență (ridicat − scăzut)", "Notă"],
+  s_price="Preț de vânzare (lei/kWh)", s_prod="Producție anuală (MWh: P90 un an / P50 / P10)", s_site="Coeficient de amplasament (MWh: ×1,05 / ×1,14 / ×1,25)",
+  s_loss="Randament net (87% / 92% / 93%)", s_av="Disponibilitate (σ opriri ±1,28)", s_imb="Cost de dezechilibru (% din venit)",
+  s_bess="Contribuția netă BESS (lei/an)", s_deg="Degradarea capacității BESS (media pe durata de viață)",
+  n_price="Baza este prețul din foaia Rezumat", n_imb="Ipoteză; reglementarea și contractul neverificate", n_bess="Doar la vânzare indexată la piață; la preț fix bateria nu aduce venit suplimentar. Scăzut: preț necunoscut + uzură 30 EUR/MWh; bază: preț necunoscut; ridicat: preț OPEM cunoscut. Simulare ({n} zile, anualizat)",
+  n_deg="Contribuția BESS de bază cu degradare (15% și 0%)", n_gen="Ipoteză",
+  foot="Venit: producție × preț de vânzare (foaia Rezumat). Rândurile BESS se adaugă la acest venit. Cifrele sunt modelate; se recalculează când sosesc datele de contor."),
+}
+SIGMA_SITE = (1.25 - 1.05) / 2  # yalnızca belgeleme; σ MWh senaryolardan hesaplanır
+
+
 def jload(p, default=None):
     try:
         with open(os.path.join(ROOT, p), encoding="utf-8") as f:
@@ -382,7 +442,64 @@ def build(lang, A, days, fx):
         c = cell(ws, i, 2, v.format(**sub)); c.alignment = Alignment(wrap_text=True, vertical="top")
     widths(ws, [24, 100])
 
-    for ws in (s1, s2, s3, s4, s5):
+
+    # ---- 6. Hassasiyet (ECO-11, ECO-12) ----
+    h = H[lang]
+    ws = wb.create_sheet(h["sheet"]); ws.sheet_view.showGridLines = False
+    ws["A1"] = h["r_title"]; ws["A1"].font = Font(bold=True, size=13, color=NAVY)
+    hdr(ws, 3, h["r_hdr"])
+    p50 = A["p50"]
+    sc = A["scenarios"]
+    sig = [A["cov"], A.get("avail_sd", 0.047),
+           ((sc.get("1.25", p50) - sc.get("1.05", p50)) / 2 / 1.645) / p50,
+           ((0.93 - 0.87) / 2 / 1.645) / 0.92]
+    for i, ((lab, inc, src), sv) in enumerate(zip(h["r_rows"], sig)):
+        r = 4 + i
+        cell(ws, r, 1, lab); cell(ws, r, 2, round(sv, 4), F_PCT, fill=YELLOW); cell(ws, r, 3, inc); cell(ws, r, 4, src)
+    cell(ws, 8, 1, h["r_tot1"], bold=True); cell(ws, 8, 2, "=SQRT(B4^2+B5^2+B6^2+B7^2)", F_PCT, bold=True)
+    cell(ws, 9, 1, h["r_tot10"], bold=True); cell(ws, 9, 2, "=SQRT(B4^2/10+B5^2/10+B6^2+B7^2)", F_PCT, bold=True)
+    cell(ws, 10, 1, h["r_p90_1"], bold=True); cell(ws, 10, 2, f"={p50}*(1-1.2816*B8)", F_INT, bold=True)
+    cell(ws, 11, 1, h["r_p90_10"], bold=True); cell(ws, 11, 2, f"={p50}*(1-1.2816*B9)", F_INT, bold=True)
+    ws.merge_cells("A12:D13")
+    c = ws.cell(row=12, column=1, value=h["r_note"]); c.alignment = Alignment(wrap_text=True, vertical="top")
+    c.font = Font(italic=True, size=9, color="555555"); ws.row_dimensions[12].height = 30
+
+    ws["A16"] = h["s_title"]; ws["A16"].font = Font(bold=True, size=13, color=NAVY)
+    hdr(ws, 17, h["s_hdr"])
+    R = f"{p50}*1000*{PRICE}"
+    BE = jload("bess_econ.json", {}) or {}
+    an = BE.get("annualized", {})
+    g = lambda s_, w: (an.get(s_, {}).get(w, {}) or {}).get("net_year")
+    b_lo, b_base, b_hi = g("opem_ea", "30"), g("opem_ea", "0"), g("opem", "0")
+    av = A.get("avail_sd", 0.047)
+    rows = [
+        (h["s_price"], 2.0, f"={PRICE}", 3.0, "={p50}*1000*{x}", F_2, h["n_price"]),
+        (h["s_prod"], A["p90_1y"], p50, A["p10_1y"], "={x}*1000*" + PRICE, F_INT, ""),
+        (h["s_site"], sc.get("1.05"), p50, sc.get("1.25"), "={x}*1000*" + PRICE, F_INT, ""),
+        (h["s_loss"], round(p50 * 0.87 / 0.92, 1), p50, round(p50 * 0.93 / 0.92, 1), "={x}*1000*" + PRICE, F_INT, h["n_gen"]),
+        (h["s_av"], round(p50 * (1 - 1.2816 * av), 1), p50, round(p50 * (1 + 1.2816 * av), 1), "={x}*1000*" + PRICE, F_INT, ""),
+        (h["s_imb"], 0.05, 0.0, 0.0, "=" + R + "*(1-{x})", F_PCT, h["n_imb"]),
+    ]
+    if b_base is not None:
+        rows.append((h["s_bess"], b_lo, b_base, b_hi, "=" + R + "+{x}", F_INT, h["n_bess"].format(n=BE.get("days_compared", 0))))
+        rows.append((h["s_deg"], round(b_base * 0.85), b_base, b_base, "=" + R + "+{x}", F_INT, h["n_deg"]))
+    for i, (lab, lo, base, hi, f, fm, note) in enumerate(rows):
+        r = 18 + i
+        cell(ws, r, 1, lab)
+        for j, v in enumerate((lo, base, hi)):
+            cell(ws, r, 2 + j, v, fm, fill=YELLOW if j != 1 or not str(v).startswith("=") else None)
+        for j, col in enumerate("BCD"):
+            x = f"{col}{r}"
+            cell(ws, r, 5 + j, f.replace("{p50}", str(p50)).replace("{x}", x), F_INT, bold=(j == 1))
+        cell(ws, r, 8, f"=G{r}-E{r}", F_INT)
+        c = cell(ws, r, 9, note); c.alignment = Alignment(wrap_text=True, vertical="top")
+    r = 18 + len(rows) + 1
+    ws.merge_cells(start_row=r, start_column=1, end_row=r + 1, end_column=9)
+    c = ws.cell(row=r, column=1, value=h["foot"]); c.alignment = Alignment(wrap_text=True, vertical="top")
+    c.font = Font(italic=True, color="8A4B00")
+    widths(ws, [44, 14, 14, 14, 16, 16, 16, 18, 60])
+
+    for ws in wb.worksheets:
         ws.page_setup.orientation = "landscape"
         ws.page_setup.fitToWidth = 1
         ws.sheet_properties.pageSetUpPr.fitToPage = True
