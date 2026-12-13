@@ -29,6 +29,17 @@ Z90 = 1.2816
 # Tek türbinde arıza/bakım duruşunun yıldan yıla oynaklığı (enerjiye oran). Kaggle: 3× Vestas V100 2 MW,
 # 2020–2024, 15 türbin-yıl, teknik duruş kaybının standart sapması %4,7 (12.12.2026). Yalnızca P90 "duruş dahil" satırında.
 AVAIL_SD = 0.047
+# Tüm riskler dahil P90 (13.12.2026, ECO-11; Excel "Hassasiyet" sayfasıyla aynı): saha katsayısı ×1,05–×1,25 senaryo
+# aralığı ve net verim %87–93 aralığı ≈ P5–P95 kabul edilip σ'ya çevrilir (aralık/2/1,645), rüzgâr ve duruşla karesel toplanır.
+LOSS_SD = (0.93 - 0.87) / 2 / 1.645 / 0.92
+
+
+def p90_all(p50, sd, scen):
+    """(tek yıl, 10 yıl) tüm riskler dahil P90. 10 yılda rüzgâr ve duruş √10 ile küçülür, saha ve kayıp küçülmez."""
+    site = (scen["1.25"] - scen["1.05"]) / 2 / 1.645 / p50
+    one = math.sqrt((sd / p50) ** 2 + AVAIL_SD ** 2 + site ** 2 + LOSS_SD ** 2)
+    ten = math.sqrt((sd / p50) ** 2 / 10 + AVAIL_SD ** 2 / 10 + site ** 2 + LOSS_SD ** 2)
+    return round(p50 * (1 - Z90 * one), 1), round(p50 * (1 - Z90 * ten), 1), round(site, 4)
 URL = ("https://archive-api.open-meteo.com/v1/archive?latitude=46.8932&longitude=28.6946"
        "&start_date={a}-01-01&end_date={b}-12-31&hourly=wind_speed_10m,wind_speed_100m,temperature_2m"
        "&wind_speed_unit=ms&models=era5&timezone=Europe%2FChisinau")
@@ -119,6 +130,7 @@ def build(h):
         _, x = hourly_mwh(h, s)
         scen[f"{s:.2f}"] = round(sum(x) / len(years), 1)
     last10 = statistics.fmean(tot[-10:])
+    all1, all10, site_sd = p90_all(p50, sd, scen)
     return {
         "updated": datetime.now(ZoneInfo("Europe/Chisinau")).strftime("%Y-%m-%d %H:%M"),
         "source": f"ERA5 (Open-Meteo arşivi), {FIRST}–{LAST}, saatlik 10 m + 100 m rüzgâr, 2 m sıcaklık",
@@ -128,6 +140,7 @@ def build(h):
         "p90_1y": round(p50 - Z90 * sd, 1), "p90_10y": round(p50 - Z90 * sd / math.sqrt(10), 1),
         "p10_1y": round(p50 + Z90 * sd, 1),
         "p90_1y_av": round(p50 * (1 - Z90 * math.hypot(sd / p50, AVAIL_SD)), 1), "avail_sd": AVAIL_SD,
+        "p90_1y_all": all1, "p90_10y_all": all10, "site_sd": site_sd, "loss_sd": round(LOSS_SD, 4),
         "cf_p50": round(p50 / (2.0 * 8766), 4),
         "min": min(rows, key=lambda r: r["mwh"]), "max": max(rows, key=lambda r: r["mwh"]),
         "last10_mean": round(last10, 1),
