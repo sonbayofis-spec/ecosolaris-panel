@@ -12,6 +12,8 @@ on:
       - actual.csv
       - downtime.csv
       - "data/meter/**"
+      - "data/scada/**"
+      - "data/ems/**"
   workflow_dispatch:
 
 permissions:
@@ -35,10 +37,14 @@ jobs:
         run: python forecast_log.py
       - name: Gerçek üretimle karşılaştır
         run: python tracking.py
+      # ECO-10/15: sayaç, SCADA ve EMS verisi gelince dengesizlik ve SCADA özeti (yalnızca okuma). Veri yoksa "bekliyor".
+      - name: Dengesizlik ve SCADA özeti
+        continue-on-error: true
+        run: pip install -q scipy && python scada.py && python imbalance.py
       - name: Sonucu kaydet
         run: |
           mkdir -p data
           git config user.name "ecosolaris-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data tracking.json
+          git add data tracking.json imbalance.json scada.json
           git diff --staged --quiet || (git commit -m "Üretim takibi" && git pull --rebase && git push)

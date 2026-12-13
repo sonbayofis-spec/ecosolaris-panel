@@ -1,0 +1,1 @@
+{"updated":"2026-12-13T13:39","simulation":true,"status":"bekliyor (sayaç verisi yok)","params":{"k_short":1.3,"k_surplus":0.7,"penalty_eur":30.0,"spread_eur":15.0,"eur_mdl":20.1876},"note":"Dengeleme fiyatı ve kuralı doğrulanmadı; K_SHORT/K_SURPLUS varsayım. BESS satırı gerçek rüzgârı önceden bilmeyi varsayar (üst sınır).","days":{},"total":{}}
