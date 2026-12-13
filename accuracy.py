@@ -40,7 +40,10 @@ def day_record(day, fcmap, obs):
         rec[m] = round(sum(f for f, _ in pairs) / len(pairs), 2)
         rec[f"mae_{m}"] = round(sum(abs(f - o) for f, o in pairs) / len(pairs), 2)
         rec[f"n_{m}"] = len(pairs)
-        sums[m] = {"f": sum(f for f, _ in pairs), "o": sum(o for _, o in pairs), "ae": sum(abs(f - o) for f, o in pairs), "n": len(pairs)}
+        rec[f"rmse_{m}"] = round((sum((f - o) ** 2 for f, o in pairs) / len(pairs)) ** 0.5, 2)
+        rec[f"bias_{m}"] = round(sum(f - o for f, o in pairs) / len(pairs), 2)
+        sums[m] = {"f": sum(f for f, _ in pairs), "o": sum(o for _, o in pairs), "ae": sum(abs(f - o) for f, o in pairs),
+                   "se": sum((f - o) ** 2 for f, o in pairs), "n": len(pairs)}
     return rec, sums
 
 
@@ -85,13 +88,15 @@ def main():
         obs[t.replace(" ", "T")] = float(v) * 0.5144
 
     days, archive = [], []
-    tot = {m: {"f": 0.0, "o": 0.0, "ae": 0.0, "n": 0} for m in MODELS}
+    obs_hours = 0
+    tot = {m: {"f": 0.0, "o": 0.0, "ae": 0.0, "se": 0.0, "n": 0} for m in MODELS}
     for k in range(BACK, 0, -1):
         rec, sums = day_record(today - timedelta(days=k), fcmap, obs)
         if not rec or not sums:
             continue
         archive.append(rec)
         if k <= DAYS:
+            obs_hours += rec["n_obs"]
             days.append({x: rec[x] for x in ("date", "obs", *MODELS) if x in rec})
             for m, t in sums.items():
                 for key in t:
@@ -102,7 +107,12 @@ def main():
     summary = {}
     for m, t in tot.items():
         if t["n"]:
-            summary[m] = {"bias": round((t["f"] / t["o"] - 1) * 100, 1), "mae": round(t["ae"] / t["n"], 2), "hours": t["n"]}
+            # bias: % (ortalama tahmin / ortalama ölçüm − 1), bias_ms: m/s; rmse büyük hataları öne çıkarır;
+            # coverage: modelin geçerli değer verdiği ölçüm saatlerinin oranı. 10 m havalimanı ölçümüdür,
+            # sahanın 105 m üretim doğruluğu DEĞİLDİR (bkz. tracking.py).
+            summary[m] = {"bias": round((t["f"] / t["o"] - 1) * 100, 1), "mae": round(t["ae"] / t["n"], 2),
+                          "rmse": round((t["se"] / t["n"]) ** 0.5, 2), "bias_ms": round((t["f"] - t["o"]) / t["n"], 2),
+                          "hours": t["n"], "coverage": round(t["n"] / obs_hours, 3) if obs_hours else None}
     if not days or not summary:
         print("Yeterli veri yok, accuracy.json değiştirilmedi.")
         return 0
