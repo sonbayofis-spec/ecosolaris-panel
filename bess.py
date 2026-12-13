@@ -97,6 +97,106 @@ def plan(wind, price, p_mw=P_MW, cap=E_MWH * USABLE, rte=RTE, limit=LIMIT_MW, we
     return c, d
 
 
+def plan_multi(wind, price, soc0=0.0, soc_min=0.0, soc_max=None, end_min=0.0, end_max=None, day_len=24,
+               p_mw=P_MW, rte=RTE, limit=LIMIT_MW, wear=WEAR, end_value=0.0, cycle_cap=None):
+    """Çok günlük plan (ECO-08): 24/48/72 saat ufuk, değişken başlangıç doluluğu, alt/üst doluluk sınırı, ertesi güne
+    enerji aktarımı. Kısıtlar plan() ile aynı (yalnızca türbinden şarj, sayaç ≤ limit, şarj/deşarj aynı saatte yok);
+    "günde bir çevrim" her `day_len` saatlik dilimde şarj (bataryaya giren) ≤ cycle_cap. soc_min > 0 dengesizlik için
+    rezerv bırakır. end_value: ufuk sonunda bataryada kalan MWh'nin değeri (MDL/MWh; 0 = boşaltmaya çalışır).
+    (şarj, deşarj, doluluk) döndürür; scipy yoksa ya da çözülemezse None."""
+    try:
+        import numpy as np
+        from scipy.optimize import milp, LinearConstraint, Bounds
+    except ImportError:
+        return None
+    n = len(wind)
+    soc_max = E_MWH * USABLE if soc_max is None else soc_max
+    end_max = soc_max if end_max is None else end_max
+    cycle_cap = soc_max if cycle_cap is None else cycle_cap
+    ec = rte ** 0.5
+    cmax = [min(p_mw, max(w, 0.0)) for w in wind]
+    pr = np.array(price, float)
+    obj = np.concatenate([pr - end_value * ec, -(pr - wear) + end_value / ec, np.zeros(n)])
+    A, lo, hi = [], [], []
+    def row(c=None, d=None, z=None):
+        r = np.zeros(3 * n)
+        for blk, v in ((0, c), (n, d), (2 * n, z)):
+            if v is not None:
+                r[blk:blk + n] = v
+        return r
+    for h in range(n):
+        tri = np.array([1.0 if k <= h else 0.0 for k in range(n)])
+        A.append(row(c=ec * tri, d=-tri / ec)); lo.append(soc_min - soc0); hi.append(soc_max - soc0)
+        e = np.zeros(n); e[h] = 1.0
+        A.append(row(c=-e, d=e)); lo.append(-np.inf); hi.append(limit - wind[h])
+        A.append(row(c=e, z=-cmax[h] * e)); lo.append(-np.inf); hi.append(0.0)
+        A.append(row(d=e, z=p_mw * e)); lo.append(-np.inf); hi.append(p_mw)
+    for s in range(0, n, day_len):
+        blk = np.zeros(n); blk[s:s + day_len] = ec
+        A.append(row(c=blk)); lo.append(-np.inf); hi.append(cycle_cap)
+    A.append(row(c=np.full(n, ec), d=np.full(n, -1.0 / ec))); lo.append(end_min - soc0); hi.append(end_max - soc0)
+    ub = np.concatenate([cmax, np.full(n, p_mw), np.ones(n)])
+    res = milp(obj, constraints=LinearConstraint(np.array(A), lo, hi),
+               integrality=np.concatenate([np.zeros(2 * n), np.ones(n)]), bounds=Bounds(np.zeros(3 * n), ub))
+    if res.status != 0 or res.x is None:
+        return None
+    c = [float(round(max(x, 0.0), 6)) for x in res.x[:n]]
+    d = [float(round(max(x, 0.0), 6)) for x in res.x[n:2 * n]]
+    soc, s = [], soc0
+    for h in range(n):
+        s += c[h] * ec - d[h] / ec
+        soc.append(round(s, 6))
+    return c, d, soc
+
+
+def plan_revise(wind, price, target, soc0=0.0, penalty=0.0, wear=WEAR, p_mw=P_MW, rte=RTE, limit=LIMIT_MW,
+                cap=E_MWH * USABLE, cycle_left=None):
+    """Gün içi yeniden plan (ECO-07): kalan saatler için güncel rüzgâr tahminiyle. `target`: o saatlere ait bildirilmiş
+    teslim programı (MWh); bildirimden sapma MWh başına `penalty` (MDL) ile cezalandırılır (0 = yalnızca gelir).
+    Bildirilen program DEĞİŞTİRİLMEZ; bu yalnızca öneri. Gün sonu boş. (şarj, deşarj, şebeke) ya da None."""
+    try:
+        import numpy as np
+        from scipy.optimize import milp, LinearConstraint, Bounds
+    except ImportError:
+        return None
+    n = len(wind)
+    if n == 0:
+        return [], [], []
+    ec = rte ** 0.5
+    cycle_left = cap if cycle_left is None else cycle_left
+    cmax = [min(p_mw, max(w, 0.0)) for w in wind]
+    pr = np.array(price, float)
+    # değişkenler: c, d, z, u+ (fazla), u- (eksik)
+    obj = np.concatenate([pr, -(pr - wear), np.zeros(n), np.full(n, penalty), np.full(n, penalty)])
+    A, lo, hi = [], [], []
+    def row(c=None, d=None, z=None, up=None, um=None):
+        r = np.zeros(5 * n)
+        for blk, v in ((0, c), (n, d), (2 * n, z), (3 * n, up), (4 * n, um)):
+            if v is not None:
+                r[blk:blk + n] = v
+        return r
+    for h in range(n):
+        tri = np.array([1.0 if k <= h else 0.0 for k in range(n)])
+        A.append(row(c=ec * tri, d=-tri / ec)); lo.append(-soc0); hi.append(cap - soc0)
+        e = np.zeros(n); e[h] = 1.0
+        A.append(row(c=-e, d=e)); lo.append(-np.inf); hi.append(limit - wind[h])
+        A.append(row(c=e, z=-cmax[h] * e)); lo.append(-np.inf); hi.append(0.0)
+        A.append(row(d=e, z=p_mw * e)); lo.append(-np.inf); hi.append(p_mw)
+        # wind − c + d − target = u+ − u-
+        A.append(row(c=-e, d=e, up=-e, um=e)); lo.append(target[h] - wind[h]); hi.append(target[h] - wind[h])
+    A.append(row(c=np.full(n, ec))); lo.append(-np.inf); hi.append(max(cycle_left, 0.0))
+    A.append(row(c=np.full(n, ec), d=np.full(n, -1.0 / ec))); lo.append(-soc0); hi.append(-soc0)
+    ub = np.concatenate([cmax, np.full(n, p_mw), np.ones(n), np.full(n, np.inf), np.full(n, np.inf)])
+    res = milp(obj, constraints=LinearConstraint(np.array(A), lo, hi),
+               integrality=np.concatenate([np.zeros(2 * n), np.ones(n), np.zeros(2 * n)]),
+               bounds=Bounds(np.zeros(5 * n), ub))
+    if res.status != 0 or res.x is None:
+        return None
+    c = [float(round(max(x, 0.0), 6)) for x in res.x[:n]]
+    d = [float(round(max(x, 0.0), 6)) for x in res.x[n:2 * n]]
+    return c, d, [round(wind[h] - c[h] + d[h], 6) for h in range(n)]
+
+
 def plan_greedy(wind, price, p_mw=P_MW, cap=E_MWH * USABLE, rte=RTE, limit=LIMIT_MW, wear=WEAR, q=Q):
     """Yedek yöntem. Açgözlü eşleştirme: her adımda q MWh'yi en çok kazandıran (şarj saati → sonraki deşarj saati) çiftine verir;
     güç, rüzgâr, sayaç sınırı ve doluluk kısıtlarını korur.  Bazı dizilimlerde en iyi planı kaçırabilir (bkz. tests/test_bess.py).
@@ -167,6 +267,36 @@ def wear_econ(wind, net, rate=None):
     return out
 
 
+NOTIFY_H = 10   # teslim programının alıcıya bildirildiği saat (teslimden önceki gün, Moldova saati). DOĞRULANMADI.
+
+
+def notify_deadline(day):
+    d = datetime.fromisoformat(day).date() - timedelta(days=1)
+    return datetime(d.year, d.month, d.day, NOTIFY_H, tzinfo=TZ)
+
+
+def snapshot(rec, now):
+    return {"issued": now.strftime("%Y-%m-%dT%H:%M"), "price_src": rec["price_src"], "forecast_issued": rec.get("forecast_issued"),
+            "charge": rec["charge"], "discharge": rec["discharge"], "grid": rec["grid"], "extra_mdl": rec["extra_mdl"]}
+
+
+def programs(old, rec, now):
+    """ECO-07: günün ayrı programları. `first`: o gün için ilk hesaplanan plan, hiç değişmez. `notified`: bildirim
+    saatinden (NOTIFY_H, önceki gün) önceki son plan; o saatten sonra donar ve üzerine yazılmaz. Bildirimden sonra ilk kez
+    hesaplanan günde bu plan `late: true` ile kaydedilir. Alıcıya fiilen bildirilen program farklıysa (elle) o esastır."""
+    old = old or {}
+    first = old.get("first") or snapshot(rec, now)
+    dl = notify_deadline(rec["date"])
+    nt = old.get("notified")
+    if nt and datetime.fromisoformat(nt["issued"]).replace(tzinfo=TZ) < dl:
+        notified = nt if now >= dl else snapshot(rec, now)
+    elif now < dl:
+        notified = snapshot(rec, now)
+    else:
+        notified = nt or {**snapshot(rec, now), "late": True}
+    return {"first": first, "notified": notified, "notify_deadline": dl.strftime("%Y-%m-%dT%H:%M")}
+
+
 def load_json(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -224,8 +354,10 @@ def main():
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     os.makedirs(OUT_DIR, exist_ok=True)
     for day, rec in days.items():
-        with open(os.path.join(OUT_DIR, f"{day}.json"), "w", encoding="utf-8") as f:
-            json.dump({"params": params, **rec}, f, ensure_ascii=False, separators=(",", ":"))
+        path = os.path.join(OUT_DIR, f"{day}.json")
+        out_day = {"params": params, **rec, **programs(load_json(path), rec, now)}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(out_day, f, ensure_ascii=False, separators=(",", ":"))
     return 0
 
 
