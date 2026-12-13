@@ -10,16 +10,27 @@ import bess, bess_econ, imbalance, scada
 class Imbalance(unittest.TestCase):
     def test_exact_delivery_no_cost(self):
         c = [1.0] * 24
-        r = imbalance.day_imbalance("2026-12-01", c, c, c, [3000.0] * 24)
-        self.assertEqual((r["surplus_mwh"], r["shortfall_mwh"], r["cost_mdl"]), (0, 0, 0))
+        r = imbalance.day_imbalance("2026-12-01", c, c, c, [3000.0] * 24, dz=[-8000.0] * 24)
+        self.assertEqual((r["surplus_mwh"], r["shortfall_mwh"], r["cost_mdl"], r["settlement_mdl"]), (0, 0, 0, 0))
 
-    def test_cost_formula(self):
+    def test_single_price_formula(self):
+        # 12 saat +0,2 MWh fazla (sistem fazlası, DEZ −8000), 12 saat −0,2 eksik (sistem açığı, DEZ +5344,14)
         a = [1.2] * 12 + [0.8] * 12
-        r = imbalance.day_imbalance("2026-12-01", a, [1.0] * 24, [1.0] * 24, [1000.0] * 24)
+        dz = [-8000.0] * 12 + [5344.14] * 12
+        r = imbalance.day_imbalance("2026-12-01", a, [1.0] * 24, [1.0] * 24, [4000.0] * 24, dz=dz)
         self.assertAlmostEqual(r["surplus_mwh"], 2.4, places=3)
         self.assertAlmostEqual(r["shortfall_mwh"], 2.4, places=3)
-        exp = 2.4 * 1000 * (imbalance.K_SHORT - 1) + 2.4 * 1000 * (1 - imbalance.K_SURPLUS)
-        self.assertAlmostEqual(r["cost_mdl"], exp, delta=1)
+        exp_cost = 2.4 * (4000 + 8000) + (-2.4) * (4000 - 5344.14)
+        self.assertAlmostEqual(r["cost_mdl"], exp_cost, delta=1)
+        self.assertAlmostEqual(r["settlement_mdl"], 2.4 * -8000 + (-2.4) * 5344.14, delta=1)
+        self.assertEqual((r["dez_hours"], r["dez_missing_h"]), (24, 0))
+
+    def test_missing_dez_hours_not_costed(self):
+        a = [1.5] * 24
+        r = imbalance.day_imbalance("2026-12-01", a, [1.0] * 24, [1.0] * 24, [4000.0] * 24, dz=[None] * 20 + [-8000.0] * 4)
+        self.assertEqual(r["dez_missing_h"], 20)
+        self.assertAlmostEqual(r["cost_mdl"], 4 * 0.5 * 12000, delta=1)
+        self.assertIsNone(imbalance.day_imbalance("2026-12-01", a, [1.0] * 24, [1.0] * 24, [4000.0] * 24)["cost_mdl"])
 
     def test_bess_avoidable_on_real_plan(self):
         f = sorted(glob.glob(os.path.join(bess.FC_DIR, "2026-12-*.json")))[-3]

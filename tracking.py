@@ -263,7 +263,13 @@ def main():
     lost = defaultdict(float)  # (tarih, SS) → kayıtlı tahmine göre kaçan üretim, kWh
     pairs = {m: [] for m in MODELS + ["m"]}
     days, cal_days, excl = [], [], 0
-    cost = {"hours": 0, "abs_mwh": 0.0, "cost_mdl": 0.0, "over_mdl": 0.0, "under_mdl": 0.0}
+    cost = {"hours": 0, "abs_mwh": 0.0, "cost_mdl": 0.0, "over_mdl": 0.0, "under_mdl": 0.0, "dez_hours": 0, "dez_cost_mdl": 0.0}
+    try:  # Moldelectrica tek dengesizlik fiyatı (dez.py); yoksa yalnızca OPEM referansı
+        import dez
+        from margin import SPREAD_EUR, eur_mdl
+        spread = SPREAD_EUR * eur_mdl()
+    except Exception:
+        dez = None
     for fp in sorted(glob.glob(os.path.join(a.forecast_dir, "*.json"))):
         fc = json.load(open(fp, encoding="utf-8"))
         date, net = fc["delivery"], fc.get("net", 0.92)
@@ -279,6 +285,7 @@ def main():
         if not hours:
             continue
         prices = load_prices(date, a.price_dir, fetch=not a.no_fetch)
+        dz = dez.day_prices(date) if dez else None
         day = {"date": date, "n": len(hours), "actual_mwh": round(sum(actual[(date, hh)] for _, hh in hours) / 1000, 3),
                "late": bool(fc.get("late"))}  # teklif kapanışından (09:30) sonra alınmış kayıt mı
         if any(d == date for d, _ in down):
@@ -301,6 +308,9 @@ def main():
                 c = abs(err) * prices[k]
                 cost["hours"] += 1; cost["abs_mwh"] += abs(err); cost["cost_mdl"] += c
                 cost["over_mdl" if err > 0 else "under_mdl"] += c
+                if dz and k < len(dz) and dz[k] is not None and len(prices) == 24:
+                    # sapma (gerçek − tahmin) × (OPEM − trader payı − DEZ): tahmin programmış gibi dengesizlik bedeli
+                    cost["dez_hours"] += 1; cost["dez_cost_mdl"] += -err * (prices[k] - spread - dz[k])
         for m in MODELS + ["m"]:
             s = stats(day_pairs[m])
             if s:

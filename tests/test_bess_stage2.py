@@ -66,14 +66,19 @@ class Programs(unittest.TestCase):
     def test_first_kept_notified_frozen(self):
         tz = bess.TZ
         t1 = datetime(2026, 12, 13, 8, 0, tzinfo=tz)
-        t2 = datetime(2026, 12, 13, 9, 50, tzinfo=tz)
+        t2 = datetime(2026, 12, 13, 9, 20, tzinfo=tz)
         t3 = datetime(2026, 12, 13, 11, 0, tzinfo=tz)
         p1 = bess.programs(None, self.rec(1.0), t1)
         p2 = bess.programs(p1, self.rec(2.0), t2)
         p3 = bess.programs(p2, self.rec(3.0), t3)
         self.assertEqual(p3["first"]["grid"], [1.0], "ilk plan değişmez")
         self.assertEqual(p2["notified"]["grid"], [2.0], "bildirimden önce güncellenir")
-        self.assertEqual(p3["notified"]["grid"], [2.0], "bildirimden sonra donar")
+        self.assertEqual(p3["notified"]["grid"], [2.0], "PZU kapısından (09:30) sonra donar")
+        self.assertEqual(p3["final"]["grid"], [3.0], "fiziksel bildirime (15:00) kadar güncellenir")
+        p4 = bess.programs(p3, self.rec(4.0), datetime(2026, 12, 13, 15, 10, tzinfo=tz))
+        self.assertEqual(p4["final"]["grid"], [3.0], "15:00'ten sonra donar")
+        self.assertEqual(p4["notify_deadline"], "2026-12-13T09:30")
+        self.assertEqual(p4["final_deadline"], "2026-12-13T15:00")
 
     def test_late_first_plan(self):
         p = bess.programs(None, self.rec(5.0), datetime(2026, 12, 13, 12, 0, tzinfo=bess.TZ))
@@ -83,6 +88,20 @@ class Programs(unittest.TestCase):
 
 
 class Intraday(unittest.TestCase):
+    def test_gate_90_minutes(self):
+        t0 = datetime(2026, 12, 13, 0, 0, tzinfo=bess.TZ)
+        at = lambda h, m: bess_intraday.first_open(datetime(2026, 12, 13, h, m, tzinfo=bess.TZ), t0, 24)
+        self.assertEqual(at(14, 10), 16)   # 15:40'tan sonra başlayan ilk saat 16:00
+        self.assertEqual(at(14, 30), 17)   # 16:00'ın kapısı tam 14:30'da kapanır
+        self.assertEqual(at(23, 0), 24)
+
+    def test_asymmetric_penalty_absorbs_surplus(self):
+        rec, w = self.plan_rec()
+        high = [min(x * 1.3, 3.0) for x in w]
+        rv = bess_intraday.revise(rec, high, 6, 20.0, penalty_eur=(250.0, 40.0))
+        self.assertLessEqual(rv["deviation_revised_mwh"], rv["deviation_keep_mwh"] + 1e-6)
+        self.assertEqual(rv["penalty_eur"], [250.0, 40.0])
+
     def plan_rec(self):
         d, w, p = real_days(3)[-1]
         rec = bess.day_plan(d, w, [x + 300 for x in p], "opem", 300.0)
