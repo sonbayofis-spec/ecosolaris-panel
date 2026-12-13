@@ -81,3 +81,14 @@ class Report(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AllRisks(unittest.TestCase):
+    def test_p90_all_matches_saved_and_excel(self):
+        import json, annual
+        A = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "annual.json"), encoding="utf-8"))
+        one, ten, site = annual.p90_all(A["p50"], A["sd"], A["scenarios"])
+        self.assertEqual(one, A["p90_1y_all"])
+        self.assertEqual(ten, A["p90_10y_all"])
+        self.assertLess(one, A["p90_1y_av"])      # daha çok risk → daha düşük P90
+        self.assertLess(one, ten)
