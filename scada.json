@@ -1,0 +1,1 @@
+{"note":"Yalnızca okuma; cihazlara komut gönderilmez. Saat: Moldova saati, aralığın başı.","status":"bekliyor (SCADA/EMS dosyası yok)","scada":{"files":[],"quality":{"hours":0,"wind_no_power_hours":0,"wind_no_power_sample":[],"negative_power_hours":0},"hours":{}},"ems":{"files":[],"hours":{}}}
