@@ -1,18 +1,21 @@
 """Dengesizlik analizi (ECO-10). Sayaç verisi gelene kadar "bekliyor" yazar; veri gelince kendiliğinden çalışır.
 
 Her gün için (yalnızca sayaç verisi günün tüm saatlerini kapsıyorsa, 24 saatlik günler):
-  taahhüt  = alıcıya bildirilen teslim programı (data/bess/GÜN.json notified.grid; yoksa plan grid; o da yoksa
-             gün öncesi tahmin)
+  taahhüt  = PZU teklif kapısında (önceki gün 09:30) alıcıya verilen program (data/bess/GÜN.json notified.grid; yoksa
+             plan grid; o da yoksa gün öncesi tahmin). `final` (15:00 fiziksel bildirim programı) varsa ayrıca hesaplanır.
   tahmin   = gün öncesi ECMWF tahmini (data/forecast, net)
   gerçek   = sayaç (actual.csv + data/meter, tracking.read_meter)
-  fazla / eksik = saat saat max(gerçek − taahhüt, 0) / max(taahhüt − gerçek, 0)
-  maliyet  = eksik × fiyat × (K_SHORT − 1) + fazla × fiyat × (1 − K_SURPLUS)
-             (taahhüt edilen enerjiyi gün öncesi fiyatla satmaya göre kayıp; fiyat OPEM − trader payı)
+  sapma    = gerçek − taahhüt (artı = fazla teslim)
+  uzlaştırma = Σ sapma × DEZ  (Moldelectrica tek dengesizlik fiyatı, data/dez; artı = alınan, eksi = ödenen)
+  bedel    = Σ sapma × (gün öncesi net fiyat − DEZ)
+             = tam isabetli tahmine (gerçek üretimin tamamı gün öncesi fiyatla satılsaydı) göre kayıp; eksi ise kazanç.
+             Gün öncesi net fiyat = OPEM saatlik − trader payı.
   BESS ile önlenebilir = gerçek rüzgâr önceden bilinseydi bataryanın kapatabileceği sapma (üst sınır, bess_intraday.revise)
   ve bunun arbitraj gelirine etkisi (arbitraj ↔ dengesizlik tercihi).
 
-K_SHORT, K_SURPLUS VARSAYIMDIR: dengeleme fiyatı ve uzlaştırma kuralı (ANRE HCA 283/2020, satış sözleşmesi)
-doğrulanmadı. Batarya devreye girene kadar sayaç türbin çıkışı sayılır (EMS verisi gelince ayrılacak).
+DEZ fiyatı OPERATİF ve tahminidir (nihai uzlaştırmada değişebilir). Hesap, dengesizliğin üreticiye bu fiyatla aynen
+yansıtıldığını varsayar (Model A); alıcıyla sözleşmedeki paylaşım (A/B/C) doğrulanmadı. DEZ'i olmayan saat bedele girmez
+(`dez_missing_h`). Batarya devreye girene kadar sayaç türbin çıkışı sayılır (EMS verisi gelince ayrılacak).
 Simülasyondur, fatura değildir. Çıktı: imbalance.json.
 """
 import json, os, sys
@@ -20,30 +23,48 @@ from datetime import datetime
 
 import bess
 import bess_econ
+import dez
 import mdtime
 import tracking
 from margin import SPREAD_EUR, eur_mdl
 
 TZ = bess.TZ
-K_SHORT = 1.30     # eksik enerji gün öncesi fiyatın bu katıyla ödenir (varsayım)
-K_SURPLUS = 0.70   # fazla enerji gün öncesi fiyatın bu katıyla alınır (varsayım)
-PENALTY_EUR = 30.0 # BESS ile önleme hesabında sapma başına ceza (bess_intraday ile aynı varsayım)
 
 
-def day_imbalance(day, actual, committed, forecast, price, rec=None, rate=20.0):
+def settle(actual, committed, price, dz):
+    """(bedel MDL, uzlaştırma MDL, DEZ'li saat sayısı). dz: saatlik DEZ (None = yok)."""
+    cost = sett = 0.0
+    hours = 0
+    for h in range(len(actual)):
+        if dz is None or h >= len(dz) or dz[h] is None:
+            continue
+        dev = actual[h] - committed[h]
+        cost += dev * (price[h] - dz[h])
+        sett += dev * dz[h]
+        hours += 1
+    return cost, sett, hours
+
+
+def day_imbalance(day, actual, committed, forecast, price, rec=None, rate=20.0, dz=None, final=None):
     n = len(actual)
     sur = [max(actual[h] - committed[h], 0.0) for h in range(n)]
     sho = [max(committed[h] - actual[h], 0.0) for h in range(n)]
-    cost = sum(sho[h] * price[h] * (K_SHORT - 1) + sur[h] * price[h] * (1 - K_SURPLUS) for h in range(n))
+    cost, sett, hrs = settle(actual, committed, price, dz)
     out = {
         "committed_mwh": round(sum(committed), 3), "forecast_mwh": round(sum(forecast), 3), "actual_mwh": round(sum(actual), 3),
-        "surplus_mwh": round(sum(sur), 3), "shortfall_mwh": round(sum(sho), 3), "cost_mdl": round(cost),
+        "surplus_mwh": round(sum(sur), 3), "shortfall_mwh": round(sum(sho), 3),
+        "cost_mdl": round(cost) if hrs else None, "settlement_mdl": round(sett) if hrs else None,
+        "dez_hours": hrs, "dez_missing_h": n - hrs,
         "forecast_error_mwh": round(sum(abs(actual[h] - forecast[h]) for h in range(n)), 3),
         "committed_src": None, "bess": None,
     }
+    if final and len(final) == n:
+        c2, s2, _ = settle(actual, final, price, dz)
+        out["final_mwh"] = round(sum(final), 3)
+        out["cost_final_mdl"] = round(c2) if hrs else None
     if rec and rec.get("grid") and len(rec["grid"]) == n:
         import bess_intraday
-        rv = bess_intraday.revise({**rec, "price": price}, actual, 0, rate, penalty_eur=PENALTY_EUR)
+        rv = bess_intraday.revise({**rec, "price": price}, actual, 0, rate)
         if rv:
             out["bess"] = {"deviation_keep_mwh": rv["deviation_keep_mwh"], "deviation_best_mwh": rv["deviation_revised_mwh"],
                            "avoidable_mwh": rv["avoided_mwh"],
@@ -76,16 +97,19 @@ def main(out_path="imbalance.json"):
             committed, src = rec["grid"], "plan"
         else:
             committed, src = fc, "forecast"
-        r = day_imbalance(day, actual, committed, fc, price, rec, rate)
+        final = (rec or {}).get("final", {}).get("grid")
+        r = day_imbalance(day, actual, committed, fc, price, rec, rate, dez.day_prices(day), final)
         r["committed_src"] = src
         res[day] = r
-    tot = {k: round(sum(r[k] for r in res.values()), 3) for k in
-           ("committed_mwh", "actual_mwh", "surplus_mwh", "shortfall_mwh", "cost_mdl", "forecast_error_mwh")} if res else {}
+    tot = {k: round(sum(r[k] or 0 for r in res.values()), 3) for k in
+           ("committed_mwh", "actual_mwh", "surplus_mwh", "shortfall_mwh", "cost_mdl", "settlement_mdl",
+            "forecast_error_mwh", "dez_missing_h")} if res else {}
+    up, dn, psrc = dez.penalties()
     out = {"updated": datetime.now(TZ).strftime("%Y-%m-%dT%H:%M"), "simulation": True,
            "status": "ok" if res else "bekliyor (sayaç verisi yok)",
-           "params": {"k_short": K_SHORT, "k_surplus": K_SURPLUS, "penalty_eur": PENALTY_EUR, "spread_eur": SPREAD_EUR,
-                      "eur_mdl": round(rate, 4)},
-           "note": "Dengeleme fiyatı ve kuralı doğrulanmadı; K_SHORT/K_SURPLUS varsayım. BESS satırı gerçek rüzgârı önceden bilmeyi varsayar (üst sınır).",
+           "params": {"price": "Moldelectrica DEZ (operatif)", "penalty_eur": {"surplus": up, "short": dn, "src": psrc},
+                      "spread_eur": SPREAD_EUR, "eur_mdl": round(rate, 4), "notify": "09:30", "final": "15:00"},
+           "note": "Bedel = sapma × (OPEM − trader payı − DEZ); dengesizliğin üreticiye DEZ ile aynen yansıdığı varsayılır, sözleşmedeki paylaşım doğrulanmadı. DEZ operatif fiyattır. BESS satırı gerçek rüzgârı önceden bilmeyi varsayar (üst sınır).",
            "days": res, "total": tot}
     old = bess.load_json(out_path) or {}
     if {k: v for k, v in old.items() if k != "updated"} == {k: v for k, v in out.items() if k != "updated"}:

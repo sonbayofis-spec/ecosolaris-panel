@@ -153,7 +153,9 @@ def plan_revise(wind, price, target, soc0=0.0, penalty=0.0, wear=WEAR, p_mw=P_MW
                 cap=E_MWH * USABLE, cycle_left=None):
     """Gün içi yeniden plan (ECO-07): kalan saatler için güncel rüzgâr tahminiyle. `target`: o saatlere ait bildirilmiş
     teslim programı (MWh); bildirimden sapma MWh başına `penalty` (MDL) ile cezalandırılır (0 = yalnızca gelir).
-    Bildirilen program DEĞİŞTİRİLMEZ; bu yalnızca öneri. Gün sonu boş. (şarj, deşarj, şebeke) ya da None."""
+    Bildirilen program DEĞİŞTİRİLMEZ; bu yalnızca öneri. Gün sonu boş. (şarj, deşarj, şebeke) ya da None.
+    `penalty` tek sayı ya da (fazla, eksik) çifti olabilir: Moldelectrica tek dengesizlik fiyatıyla fazla teslim çok
+    daha pahalı (dez.penalties)."""
     try:
         import numpy as np
         from scipy.optimize import milp, LinearConstraint, Bounds
@@ -166,8 +168,9 @@ def plan_revise(wind, price, target, soc0=0.0, penalty=0.0, wear=WEAR, p_mw=P_MW
     cycle_left = cap if cycle_left is None else cycle_left
     cmax = [min(p_mw, max(w, 0.0)) for w in wind]
     pr = np.array(price, float)
+    pen_up, pen_dn = penalty if isinstance(penalty, (tuple, list)) else (penalty, penalty)
     # değişkenler: c, d, z, u+ (fazla), u- (eksik)
-    obj = np.concatenate([pr, -(pr - wear), np.zeros(n), np.full(n, penalty), np.full(n, penalty)])
+    obj = np.concatenate([pr, -(pr - wear), np.zeros(n), np.full(n, pen_up), np.full(n, pen_dn)])
     A, lo, hi = [], [], []
     def row(c=None, d=None, z=None, up=None, um=None):
         r = np.zeros(5 * n)
@@ -267,12 +270,20 @@ def wear_econ(wind, net, rate=None):
     return out
 
 
-NOTIFY_H = 10   # teslim programının alıcıya bildirildiği saat (teslimden önceki gün, Moldova saati). DOĞRULANMADI.
+# Moldova saatleri (OPEM işlem takvimi 1.7.2026'dan; ANRE 853 md. 95). Hepsi teslimden önceki gün.
+NOTIFY_H, NOTIFY_M = 9, 30  # PZU teklif kapısı: alıcıya verilen gün öncesi satış programı en geç bu anda donar
+FINAL_H = 15                # Moldelectrica'ya fiziksel bildirim son saati: OPEM sonucu (09:40) bilinerek nihai program
+# Trader programı 09:30'dan önce isteyebilir; 15:00'e kadar ikinci (güncel) program gönderme hakkı sözleşmeye bağlıdır.
 
 
 def notify_deadline(day):
     d = datetime.fromisoformat(day).date() - timedelta(days=1)
-    return datetime(d.year, d.month, d.day, NOTIFY_H, tzinfo=TZ)
+    return datetime(d.year, d.month, d.day, NOTIFY_H, NOTIFY_M, tzinfo=TZ)
+
+
+def final_deadline(day):
+    d = datetime.fromisoformat(day).date() - timedelta(days=1)
+    return datetime(d.year, d.month, d.day, FINAL_H, tzinfo=TZ)
 
 
 def snapshot(rec, now):
@@ -280,21 +291,27 @@ def snapshot(rec, now):
             "charge": rec["charge"], "discharge": rec["discharge"], "grid": rec["grid"], "extra_mdl": rec["extra_mdl"]}
 
 
+def freeze(nt, rec, now, dl):
+    """Son tarihten (dl) önceki son plan; sonra donar. Son tarihten sonra ilk kez hesaplandıysa `late: true`."""
+    if nt and datetime.fromisoformat(nt["issued"]).replace(tzinfo=TZ) < dl:
+        return nt if now >= dl else snapshot(rec, now)
+    if now < dl:
+        return snapshot(rec, now)
+    return nt or {**snapshot(rec, now), "late": True}
+
+
 def programs(old, rec, now):
-    """ECO-07: günün ayrı programları. `first`: o gün için ilk hesaplanan plan, hiç değişmez. `notified`: bildirim
-    saatinden (NOTIFY_H, önceki gün) önceki son plan; o saatten sonra donar ve üzerine yazılmaz. Bildirimden sonra ilk kez
-    hesaplanan günde bu plan `late: true` ile kaydedilir. Alıcıya fiilen bildirilen program farklıysa (elle) o esastır."""
+    """ECO-07: günün ayrı programları. `first`: o gün için ilk hesaplanan plan, hiç değişmez. `notified`: PZU teklif
+    kapısından (önceki gün 09:30) önceki son plan, yani gün öncesi satılan program; sonra donar. `final`: fiziksel bildirim
+    son saatinden (önceki gün 15:00) önceki son plan; OPEM sonucu (09:40) bilinerek yapılır, sonra donar. Son tarihten
+    sonra ilk kez hesaplanan günde plan `late: true` ile kaydedilir. Alıcıya fiilen bildirilen program farklıysa (elle)
+    o esastır."""
     old = old or {}
     first = old.get("first") or snapshot(rec, now)
-    dl = notify_deadline(rec["date"])
-    nt = old.get("notified")
-    if nt and datetime.fromisoformat(nt["issued"]).replace(tzinfo=TZ) < dl:
-        notified = nt if now >= dl else snapshot(rec, now)
-    elif now < dl:
-        notified = snapshot(rec, now)
-    else:
-        notified = nt or {**snapshot(rec, now), "late": True}
-    return {"first": first, "notified": notified, "notify_deadline": dl.strftime("%Y-%m-%dT%H:%M")}
+    dl, fl = notify_deadline(rec["date"]), final_deadline(rec["date"])
+    return {"first": first, "notified": freeze(old.get("notified"), rec, now, dl),
+            "final": freeze(old.get("final"), rec, now, fl),
+            "notify_deadline": dl.strftime("%Y-%m-%dT%H:%M"), "final_deadline": fl.strftime("%Y-%m-%dT%H:%M")}
 
 
 def load_json(path):

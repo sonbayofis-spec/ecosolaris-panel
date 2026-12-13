@@ -4,11 +4,14 @@ Saatlik Telegram iş akışında raporun ardından çalışır; ağdan veri çek
 (.cache/open_meteo.json) okur. Bugün için:
   1. İlk gün öncesi tahmin       data/forecast/GÜN.json (kw.e)
   2. İlk BESS planı              data/bess/GÜN.json → first
-  3. Bildirilen teslim programı  data/bess/GÜN.json → notified (grid)  [bildirim saati doğrulanmadı]
+  3. Bildirilen teslim programı  data/bess/GÜN.json → final (15:00 fiziksel bildirim), yoksa notified (09:30 PZU)
   4. Güncel üretim tahmini       bu dosya → current
   5. Revize öneri                bu dosya → revised (bildirilen program değişmez; yalnızca öneri)
   6. Gerçekleşen teslim          sayaç verisi gelince (tracking) → actual, şimdilik None
-Kapı kapanışı: şimdiki saatten GATE_H saat sonrasına kadar olan saatler değiştirilemez sayılır (varsayım).
+Kapı kapanışı: OPEM gün içi piyasası teslimden 90 dk önce kapanır (ANRE 644/2026), fiziksel bildirim teslimden 60 dk
+önceye kadar güncellenebilir (ANRE 853 md. 95). Başlangıcı şimdiden GATE_MIN dakika sonrasına düşen ilk saatten itibaren
+öneri yapılır (tam sınırdaki saat kapalı sayılır). Sapma cezası Moldelectrica DEZ fiyatlarından (dez.penalties):
+fazla ve eksik teslim için ayrı, yalnızca maliyet sayılır.
 Şimdiki doluluk ölçülmediği için bildirilen planın o saate kadarki doluluğu varsayılır (EMS bağlanınca gerçek SOC).
 
 Çıktı: data/bess/intraday/GÜN.json. Güncel tahmin toplamı son kayda göre %2'den az değiştiyse dosya yazılmaz.
@@ -23,8 +26,8 @@ from margin import eur_mdl
 TZ = bess.TZ
 CACHE = os.path.join(".cache", "open_meteo.json")
 OUT = os.path.join("data", "bess", "intraday")
-GATE_H = 1              # şimdiki saatten sonra değiştirilemeyen saat sayısı (varsayım; piyasa kuralı doğrulanmadı)
-PENALTY_EUR = 30.0      # bildirimden sapma cezası, EUR/MWh (varsayım; dengesizlik fiyatı doğrulanmadı)
+GATE_MIN = 90           # OPEM gün içi işlem kapısı: teslimden 90 dk önce (ANRE 644/2026)
+FN_MIN = 60             # Moldelectrica fiziksel bildirim güncellemesi: teslimden 60 dk önce (ANRE 853 md. 95)
 MIN_CHANGE = 0.02
 
 
@@ -40,9 +43,22 @@ def current_wind(h, day):
     return [max(kw[i], 0.0) * tr.NET / 1000.0 for i in idx]
 
 
-def revise(rec, wind_now, start, rate, penalty_eur=PENALTY_EUR):
-    """rec: data/bess/GÜN.json. start: ilk değiştirilebilir saat (sıra numarası). Öneri ve sapma özetini döndürür."""
-    nt = rec.get("notified") or rec
+def first_open(now, t0, n, gate_min=GATE_MIN):
+    """Başlangıcı now + gate_min'den SONRA olan ilk saatin sıra numarası (t0: günün ilk saatinin başlangıcı)."""
+    x = (now.astimezone(t0.tzinfo) - t0).total_seconds() / 3600 + gate_min / 60
+    return min(max(int(x) + 1, 0), n)
+
+
+def revise(rec, wind_now, start, rate, penalty_eur=None):
+    """rec: data/bess/GÜN.json. start: ilk değiştirilebilir saat (sıra numarası). penalty_eur: tek sayı ya da (fazla,
+    eksik) EUR/MWh; verilmezse dez.penalties(). Öneri ve sapma özetini döndürür."""
+    src = "verilen"
+    if penalty_eur is None:
+        import dez
+        up, dn, src = dez.penalties()
+        penalty_eur = (up, dn)
+    pen = tuple(p * rate for p in penalty_eur) if isinstance(penalty_eur, (tuple, list)) else penalty_eur * rate
+    nt = rec.get("final") or rec.get("notified") or rec
     c0, d0, target = nt["charge"], nt["discharge"], nt["grid"]
     price = rec["price"]
     n = len(target)
@@ -59,7 +75,7 @@ def revise(rec, wind_now, start, rate, penalty_eur=PENALTY_EUR):
     soc = socs[start - 1] if start > 0 else 0.0
     used = sum(keep_c[h] * ec for h in range(start))
     r = bess.plan_revise(wind_now[start:], price[start:], target[start:], soc0=max(soc, 0.0),
-                         penalty=penalty_eur * rate, cycle_left=bess.E_MWH * bess.USABLE - used)
+                         penalty=pen, cycle_left=bess.E_MWH * bess.USABLE - used)
     if r is None:
         return None
     c, d, grid = r
@@ -73,7 +89,9 @@ def revise(rec, wind_now, start, rate, penalty_eur=PENALTY_EUR):
         "deviation_keep_mwh": round(dev(keep_grid), 3), "deviation_revised_mwh": round(dev(rev_grid), 3),
         "avoided_mwh": round(dev(keep_grid) - dev(rev_grid), 3),
         "revenue_keep_mdl": round(rev(keep_grid)), "revenue_revised_mdl": round(rev(rev_grid)),
-        "penalty_eur": penalty_eur, "gate_h": GATE_H,
+        "penalty_eur": list(penalty_eur) if isinstance(penalty_eur, (tuple, list)) else penalty_eur, "penalty_src": src,
+        "program": "final" if rec.get("final") else ("notified" if rec.get("notified") else "plan"),
+        "gate_min": GATE_MIN, "fn_min": FN_MIN,
     }
 
 
@@ -95,8 +113,7 @@ def main(now=None):
     hours = mdtime.local_hours(day) if len(wind) == mdtime.hours_in_day(day) else list(range(len(wind)))
     # şimdiki saatin sıra numarası (yaz saati gününde etiket değil sıra)
     t0 = mdtime.day_start_utc(day)
-    idx = int((now.astimezone(t0.tzinfo) - t0).total_seconds() // 3600)
-    start = min(max(idx + 1 + GATE_H, 0), len(wind))
+    start = first_open(now, t0, len(wind))
     path = os.path.join(OUT, f"{day}.json")
     old = bess.load_json(path) or {}
     prev = old.get("current", {}).get("wind")
@@ -111,10 +128,10 @@ def main(now=None):
     out = {
         "date": day, "updated": now.strftime("%Y-%m-%dT%H:%M"), "simulation": True, "hours": hours,
         "day_ahead": {"issued": fc.get("issued"), "wind": rec.get("wind")},
-        "first": rec.get("first"), "notified": rec.get("notified"),
+        "first": rec.get("first"), "notified": rec.get("notified"), "final": rec.get("final"),
         "current": {"source_saved": cache.get("saved"), "wind": [round(x, 3) for x in wind]},
         "revised": rv, "actual": None,
-        "note": "Öneri: bildirilen program değiştirilmez. Kapı kapanışı, ceza ve bildirim saati varsayım.",
+        "note": "Öneri: bildirilen program değiştirilmez. Kapı 90 dk (gün içi işlem), ceza Moldelectrica operatif DEZ fiyatlarının ortalaması; alıcının sözleşmedeki dengesizlik paylaşımı doğrulanmadı.",
     }
     os.makedirs(OUT, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
