@@ -147,8 +147,24 @@ def day_plan(day, wind, price, src, spread, issued=None):
             "charge": r3(c), "discharge": r3(d), "grid": r3(grid), "soc": r3(soc),
             "base_mdl": round(base), "extra_mdl": round(total - base), "sold_mwh": round(sum(d), 2),
             "charged_mwh": round(sum(c), 2), "peak_mw": round(max(grid), 2),
+            # ECO-06: çevrim kaybı (gelirde zaten var, bilgi), eşdeğer tam çevrim, yıpranma senaryolarıyla net katkı
+            "loss_mwh": round(sum(c) - sum(d), 2), "efc": round(sum(d) / E_MWH, 3), "econ": wear_econ(wind, net, spread / SPREAD_EUR if spread else None),
             # Duvar saati (0–23), satır başına: yaz saati günlerinde 23/25 satır olur (Mart: 03 yok, Ekim: 03 iki kez).
             "hours": mdtime.local_hours(day) if len(wind) == mdtime.hours_in_day(day) else list(range(len(wind)))}
+
+
+def wear_econ(wind, net, rate=None):
+    """Yıpranma maliyeti senaryoları (bess_econ.WEAR_EUR, EUR/deşarj MWh): her biri için plan yeniden çözülür, çünkü
+    yıpranma kârsız çevrimleri plandan çıkarır. {EUR: {extra, wear, net, discharged}} (MDL, MWh). Bilgi amaçlı;
+    günlük planın kendisi WEAR ile yapılır."""
+    import bess_econ
+    from margin import eur_mdl
+    rate = rate or eur_mdl()
+    out = {}
+    for w in bess_econ.WEAR_EUR:
+        r = bess_econ.econ(wind, net, net, w * rate)
+        out[str(int(w))] = {k: r[k] for k in ("extra", "wear", "net", "discharged")}
+    return out
 
 
 def load_json(path):

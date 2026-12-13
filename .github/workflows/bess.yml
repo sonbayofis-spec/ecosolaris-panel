@@ -33,6 +33,9 @@ jobs:
         run: pip install scipy
       - name: Planı hesapla
         run: python bess.py
+      - name: Ekonomik değerlendirme (senaryolar, yıpranma; simülasyon)
+        continue-on-error: true
+        run: python bess_econ.py
       - name: Telegram'a yarının planını gönder (günde bir kez)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -43,5 +46,5 @@ jobs:
         run: |
           git config user.name "ecosolaris-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bess.json data/bess
+          git add bess.json data/bess bess_econ.json
           git diff --staged --quiet || (git commit -m "BESS planı" && git pull --rebase && git push)
