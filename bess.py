@@ -7,7 +7,11 @@ Kurallar (sözleşme 038/03 ve bağlantı koşulları):
 - Batarya yalnızca türbinin ürettiği enerjiyle şarj olur; şebekeden çekiş yok.
 - Sayaçta (Pilon-95) şebekeye verilen güç 3,96 MW'ı geçemez: rüzgâr − şarj + deşarj ≤ 3,96.
 - Satış fiyatı = saatlik piyasa fiyatı − spread (15 EUR/MWh, BNM kuruyla MDL'ye çevrilir).
-- Günde en fazla bir tam çevrim; gün 0 şarjla başlar ve biter.
+- Günde en fazla bir tam çevrim.
+- Ufuk 48 saat (13.12.2026, kullanıcı kararı): gün için plan, ertesi günün tahmini ve fiyatıyla (yayınlanmadıysa
+  7 gün ortalaması) birlikte çözülür, yalnızca ilk 24 saat o günün planıdır. Gün, önceki günün bildirilen programının
+  bitiş doluluğuyla başlar (`soc0`) ve ertesi güne enerji bırakabilir (`soc_end`). Ertesi günün tahmini yoksa ya da
+  günlerden biri yaz saati günüyse eski kurala döner: 24 saat, gün sonunda boş (`horizon_h` = 24).
 
 Ertesi günün OPEM fiyatı henüz yayınlanmadıysa plan, son 7 günün saatlik ortalamasıyla yapılır ("est");
 fiyat yayınlanınca aynı gün yeniden hesaplanır ("opem").
@@ -150,10 +154,11 @@ def plan_multi(wind, price, soc0=0.0, soc_min=0.0, soc_max=None, end_min=0.0, en
 
 
 def plan_revise(wind, price, target, soc0=0.0, penalty=0.0, wear=WEAR, p_mw=P_MW, rte=RTE, limit=LIMIT_MW,
-                cap=E_MWH * USABLE, cycle_left=None):
+                cap=E_MWH * USABLE, cycle_left=None, end_soc=0.0):
     """Gün içi yeniden plan (ECO-07): kalan saatler için güncel rüzgâr tahminiyle. `target`: o saatlere ait bildirilmiş
     teslim programı (MWh); bildirimden sapma MWh başına `penalty` (MDL) ile cezalandırılır (0 = yalnızca gelir).
-    Bildirilen program DEĞİŞTİRİLMEZ; bu yalnızca öneri. Gün sonu boş. (şarj, deşarj, şebeke) ya da None.
+    Bildirilen program DEĞİŞTİRİLMEZ; bu yalnızca öneri. Gün sonu doluluğu `end_soc` (programın bitişi; ertesi günün
+    programı buna dayanır). (şarj, deşarj, şebeke) ya da None.
     `penalty` tek sayı ya da (fazla, eksik) çifti olabilir: Moldelectrica tek dengesizlik fiyatıyla fazla teslim çok
     daha pahalı (dez.penalties)."""
     try:
@@ -188,7 +193,7 @@ def plan_revise(wind, price, target, soc0=0.0, penalty=0.0, wear=WEAR, p_mw=P_MW
         # wind − c + d − target = u+ − u-
         A.append(row(c=-e, d=e, up=-e, um=e)); lo.append(target[h] - wind[h]); hi.append(target[h] - wind[h])
     A.append(row(c=np.full(n, ec))); lo.append(-np.inf); hi.append(max(cycle_left, 0.0))
-    A.append(row(c=np.full(n, ec), d=np.full(n, -1.0 / ec))); lo.append(-soc0); hi.append(-soc0)
+    A.append(row(c=np.full(n, ec), d=np.full(n, -1.0 / ec))); lo.append(end_soc - soc0); hi.append(end_soc - soc0)
     ub = np.concatenate([cmax, np.full(n, p_mw), np.ones(n), np.full(n, np.inf), np.full(n, np.inf)])
     res = milp(obj, constraints=LinearConstraint(np.array(A), lo, hi),
                integrality=np.concatenate([np.zeros(2 * n), np.ones(n), np.zeros(2 * n)]),
@@ -234,24 +239,65 @@ def plan_greedy(wind, price, p_mw=P_MW, cap=E_MWH * USABLE, rte=RTE, limit=LIMIT
     return c, d
 
 
-def day_plan(day, wind, price, src, spread, issued=None):
+HORIZON_DAYS = 2   # 48 saatlik plan (ECO-08; kullanıcı kararı 13.12.2026). 1 = eski günlük plan (gün sonunda boş)
+
+
+def day_plan(day, wind, price, src, spread, issued=None, soc0=0.0, ahead=None, horizon_days=None, end_fixed=None,
+             carry_price=None):
+    """Günün planı. soc0: gün başındaki doluluk (MWh, önceki günün programından). ahead: (rüzgâr, ham fiyat, kaynak)
+    ertesi gün için; verilirse 48 saatlik ufukla çözülür ve günün sonunda bataryada enerji kalabilir. end_fixed: gün
+    sonu doluluğu sabit (bugünün programı donmuşsa onun bitişi; ertesi günün planı buna dayanır). carry_price: gün
+    sonunda kalan enerjinin satılacağı net fiyat (MDL/MWh) bilinmiyorsa (end_fixed) dışarıdan verilir."""
+    horizon_days = HORIZON_DAYS if horizon_days is None else horizon_days
     net = [p - spread for p in price]
-    c, d = plan(wind, net)
-    grid = [wind[h] - c[h] + d[h] for h in range(len(wind))]
+    n = len(wind)
+    cap = E_MWH * USABLE
+    soc0 = min(max(soc0 or 0.0, 0.0), cap)
+    res, horizon, ahead_src = None, n, None
+    if end_fixed is not None:
+        e = min(max(end_fixed, 0.0), cap)
+        res = plan_multi(list(wind), net, soc0=soc0, end_min=e, end_max=e, day_len=n)
+    elif horizon_days >= 2 and ahead and n == 24 and len(ahead[0]) == 24 and len(ahead[1]) == 24:
+        res = plan_multi(list(wind) + list(ahead[0]), net + [p - spread for p in ahead[1]], soc0=soc0, day_len=24)
+        if res:
+            horizon, ahead_src = 48, ahead[2]
+    if res is None and soc0 > 1e-6:
+        res = plan_multi(list(wind), net, soc0=soc0, day_len=n)   # devreden enerjiyle 24 saat, gün sonunda boş
+    if res and horizon == 48:
+        d2, p2 = res[1][n:], [p - spread for p in ahead[1]]
+        if sum(d2) > 1e-6:
+            carry_price = sum(a * b for a, b in zip(d2, p2)) / sum(d2)
+    if res:
+        c, d = res[0][:n], res[1][:n]
+    else:
+        c, d = plan(wind, net)
+        soc0 = 0.0   # çözücü yok: eski açgözlü plan boş başlar
+    grid = [wind[h] - c[h] + d[h] for h in range(n)]
     ec = RTE ** 0.5
-    soc, s = [], 0.0
-    for h in range(len(wind)):
+    soc, s = [], soc0
+    for h in range(n):
         s += c[h] * ec - d[h] / ec
         soc.append(max(s, 0.0))
     base = sum(w * p for w, p in zip(wind, net))
     total = sum(g * p for g, p in zip(grid, net))
+    soc_end = soc[-1] if soc else soc0
+    soc_end = 0.0 if soc_end < 0.005 else soc_end
+    # Devreden enerji: gün başında bataryada olan, o günün satış saatlerinin ortalama fiyatıyla; gün sonunda kalan,
+    # 48 saatlik planda satılacağı saatlerin ortalama fiyatıyla değerlenir. Böylece ertesi gün için şarj eden gün eksi
+    # görünmez. extra_cash_mdl yalnızca o günün nakit akışı.
+    dprice = sum(a * b for a, b in zip(d, net)) / sum(d) if sum(d) > 1e-6 else max(net)
+    v_in = soc0 * ec * dprice
+    v_out = soc_end * ec * (carry_price if carry_price is not None else dprice)
     r3 = lambda a: [round(x, 3) for x in a]
     return {"date": day, "price_src": src, "forecast_issued": issued, "wind": r3(wind), "price": [round(p, 1) for p in net],
             "charge": r3(c), "discharge": r3(d), "grid": r3(grid), "soc": r3(soc),
-            "base_mdl": round(base), "extra_mdl": round(total - base), "sold_mwh": round(sum(d), 2),
+            # 48 saatlik plan: gün başı/sonu doluluğu ve devreden enerjinin değeri (bkz. yukarı).
+            "horizon_h": horizon, "ahead_price_src": ahead_src, "soc0": round(soc0, 3), "soc_end": round(soc_end, 3),
+            "carry_in_mdl": round(v_in), "carry_out_mdl": round(v_out), "extra_cash_mdl": round(total - base),
+            "base_mdl": round(base), "extra_mdl": round(total - base + v_out - v_in), "sold_mwh": round(sum(d), 2),
             "charged_mwh": round(sum(c), 2), "peak_mw": round(max(grid), 2),
-            # ECO-06: çevrim kaybı (gelirde zaten var, bilgi), eşdeğer tam çevrim, yıpranma senaryolarıyla net katkı
-            "loss_mwh": round(sum(c) - sum(d), 2), "efc": round(sum(d) / E_MWH, 3), "econ": wear_econ(wind, net, spread / SPREAD_EUR if spread else None),
+            # ECO-06: çevrim kaybı (dönüşümde kaybolan, gelirde zaten var, bilgi), eşdeğer tam çevrim, yıpranma senaryoları
+            "loss_mwh": round(sum(c) * (1 - ec) + sum(d) * (1 / ec - 1), 2), "efc": round(sum(d) / E_MWH, 3), "econ": wear_econ(wind, net, spread / SPREAD_EUR if spread else None),
             # Duvar saati (0–23), satır başına: yaz saati günlerinde 23/25 satır olur (Mart: 03 yok, Ekim: 03 iki kez).
             "hours": mdtime.local_hours(day) if len(wind) == mdtime.hours_in_day(day) else list(range(len(wind)))}
 
@@ -288,7 +334,7 @@ def final_deadline(day):
 
 def snapshot(rec, now):
     return {"issued": now.strftime("%Y-%m-%dT%H:%M"), "price_src": rec["price_src"], "forecast_issued": rec.get("forecast_issued"),
-            "charge": rec["charge"], "discharge": rec["discharge"], "grid": rec["grid"], "extra_mdl": rec["extra_mdl"]}
+            "soc0": rec.get("soc0", 0.0), "charge": rec["charge"], "discharge": rec["discharge"], "grid": rec["grid"], "extra_mdl": rec["extra_mdl"]}
 
 
 def freeze(nt, rec, now, dl):
@@ -329,6 +375,46 @@ def wind_mwh(day):
     return [max(k, 0.0) * f.get("net", 0.92) / 1000.0 for k in f["kw"]["e"]]
 
 
+def wind_ahead(day):
+    """Ertesi günün rüzgârı (MWh): o günün kaydı varsa o, yoksa bir önceki günün kaydındaki `after` (forecast_log
+    aynı sabah alınan tahminden 2. günü de yazar). Bulunamazsa None."""
+    w = wind_mwh(day)
+    if w:
+        return w
+    prev = (datetime.fromisoformat(day).date() - timedelta(days=1)).isoformat()
+    f = load_json(os.path.join(FC_DIR, f"{prev}.json")) or {}
+    a = f.get("after") or {}
+    if a.get("date") != day or len(a.get("e") or []) != mdtime.hours_in_day(day):
+        return None
+    return [max(k, 0.0) * f.get("net", 0.92) / 1000.0 for k in a["e"]]
+
+
+def end_soc(prog, soc0=0.0):
+    """Programın (plan ya da first/notified/final kaydı) bitiş doluluğu, MWh."""
+    if not prog or not prog.get("charge"):
+        return 0.0
+    ec = RTE ** 0.5
+    s = prog.get("soc0", soc0) or 0.0
+    s += sum(c * ec - d / ec for c, d in zip(prog["charge"], prog["discharge"]))
+    return 0.0 if s < 0.005 else min(s, E_MWH * USABLE)
+
+
+def carry_price_of(rec):
+    """Bir günün satış saatlerinin ortalama net fiyatı (önceki günden devreden enerjinin değeri için)."""
+    if not rec or sum(rec["discharge"]) < 1e-6:
+        return None
+    return sum(a * b for a, b in zip(rec["discharge"], rec["price"])) / sum(rec["discharge"])
+
+
+def start_soc(day, mem=None):
+    """Gün başı doluluğu: önceki günün uygulanacak programı (final, yoksa notified, yoksa son plan) bitişi."""
+    prev = (datetime.fromisoformat(day).date() - timedelta(days=1)).isoformat()
+    rec = load_json(os.path.join(OUT_DIR, f"{prev}.json")) or (mem or {}).get(prev)
+    if not rec:
+        return 0.0
+    return end_soc(rec.get("final") or rec.get("notified") or rec, rec.get("soc0", 0.0))
+
+
 def price_for(day):
     """(fiyat listesi, kaynak). Yayınlanmışsa OPEM; değilse önceki en çok 7 (24 saatlik) günün saatlik ortalaması,
     günün gerçek saatlerine yayılmış (yaz saati günü 23/25 değer)."""
@@ -352,16 +438,29 @@ def main():
     rate, rate_src = eur_rate(now.date())
     spread = SPREAD_EUR * rate
     days = {}
-    for k in (0, 1):
+    # Yarın önce: bugünün donmuş programı gün sonunda enerji bırakıyorsa onun değeri yarının satış fiyatıyla hesaplanır.
+    for k in (1, 0):
         day = (now.date() + timedelta(days=k)).isoformat()
         w = wind_mwh(day)
         p, src = price_for(day)
         if not w or not p:
             print(f"{day}: {'tahmin' if not w else 'fiyat'} yok, plan yapılmadı")
             continue
-        days[day] = day_plan(day, w, p, src, spread, (load_json(os.path.join(FC_DIR, f"{day}.json")) or {}).get("issued"))
-        print(f"{day}: fiyat={src}, satılan {days[day]['sold_mwh']} MWh, ek gelir {days[day]['extra_mdl']} MDL")
-    params = {"p_mw": P_MW, "e_mwh": E_MWH, "usable": USABLE, "rte": RTE, "limit_mw": LIMIT_MW,
+        nd = (now.date() + timedelta(days=k + 1)).isoformat()
+        nw, (npx, nsrc) = wind_ahead(nd), price_for(nd)
+        ahead = (nw, npx, nsrc) if nw and npx else None
+        # Bugünün programı (fiziksel bildirim, dün 15:00) donmuşsa gün sonu doluluğu onunla aynı kalır: yarının planı ona dayanır.
+        cur = load_json(os.path.join(OUT_DIR, f"{day}.json")) or {}
+        frozen = (cur.get("final") or cur.get("notified")) if now >= final_deadline(day) else None
+        days[day] = day_plan(day, w, p, src, spread, (load_json(os.path.join(FC_DIR, f"{day}.json")) or {}).get("issued"),
+                             soc0=start_soc(day, days), ahead=ahead,
+                             end_fixed=end_soc(frozen, cur.get("soc0", 0.0)) if frozen and HORIZON_DAYS >= 2 else None,
+                             carry_price=carry_price_of(days.get(nd)))
+        r = days[day]
+        print(f"{day}: fiyat={src}, ufuk {r['horizon_h']} saat, doluluk {r['soc0']}→{r['soc_end']} MWh, "
+              f"satılan {r['sold_mwh']} MWh, ek gelir {r['extra_mdl']} MDL")
+    days = dict(sorted(days.items()))
+    params = {"p_mw": P_MW, "e_mwh": E_MWH, "usable": USABLE, "rte": RTE, "limit_mw": LIMIT_MW, "horizon_days": HORIZON_DAYS,
               "spread_eur": SPREAD_EUR, "eur_mdl": round(rate, 4), "eur_src": rate_src, "spread_mdl": round(spread, 1)}
     old = load_json("bess.json") or {}
     changed = old.get("days") != days or old.get("params") != params

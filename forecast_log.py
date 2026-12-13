@@ -50,6 +50,12 @@ def main():
             if h.get(f"{src}_{key}"):
                 raw[name] = [h[f"{src}_{key}"][i] for i in idx]
         rec["raw"][m] = raw
+    # Ertesi gün (teslimden sonraki gün) ECMWF tahmini: BESS 48 saatlik planı için (bess.wind_ahead). Aynı yanıttan.
+    d2 = (now + timedelta(days=2)).date().isoformat()
+    idx2 = mdtime.day_index(h["time"], d2)
+    if "e" in rec["kw"] and len(idx2) == mdtime.hours_in_day(d2):
+        _, kw = tr.compute(h, tr.MODELS["e"])
+        rec["after"] = {"date": d2, "times": [h["time"][i][11:16] for i in idx2], "e": [round(kw[i], 1) for i in idx2]}
     if "e" not in rec["kw"]:
         print("ECMWF tahmini yok, kayıt yazılmadı.")
         return 1
