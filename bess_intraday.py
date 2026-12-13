@@ -64,7 +64,8 @@ def revise(rec, wind_now, start, rate, penalty_eur=None):
     n = len(target)
     ec = bess.RTE ** 0.5
     # Hiçbir şey yapılmazsa: bildirilen batarya programı aynen uygulanır, ama şarj rüzgârı, deşarj bataryadaki enerjiyi aşamaz
-    keep_c, keep_d, s, socs = [], [], 0.0, []
+    s0 = nt.get("soc0", rec.get("soc0", 0.0)) or 0.0   # 48 saatlik plan: gün önceki günden devreden enerjiyle başlar
+    keep_c, keep_d, s, socs = [], [], s0, []
     for h in range(n):
         c = min(c0[h], max(wind_now[h], 0.0))
         s += c * ec
@@ -72,10 +73,13 @@ def revise(rec, wind_now, start, rate, penalty_eur=None):
         s -= d / ec
         keep_c.append(c); keep_d.append(d); socs.append(s)
     keep_grid = [wind_now[h] - keep_c[h] + keep_d[h] for h in range(n)]
-    soc = socs[start - 1] if start > 0 else 0.0
+    soc = socs[start - 1] if start > 0 else s0
     used = sum(keep_c[h] * ec for h in range(start))
-    r = bess.plan_revise(wind_now[start:], price[start:], target[start:], soc0=max(soc, 0.0),
-                         penalty=pen, cycle_left=bess.E_MWH * bess.USABLE - used)
+    end = bess.end_soc(nt, s0)
+    kw = dict(penalty=pen, cycle_left=bess.E_MWH * bess.USABLE - used)
+    r = bess.plan_revise(wind_now[start:], price[start:], target[start:], soc0=max(soc, 0.0), end_soc=end, **kw)
+    if r is None and end > 0:   # rüzgâr programdaki devreden enerjiyi dolduramıyorsa: gün sonu boş
+        r = bess.plan_revise(wind_now[start:], price[start:], target[start:], soc0=max(soc, 0.0), **kw)
     if r is None:
         return None
     c, d, grid = r

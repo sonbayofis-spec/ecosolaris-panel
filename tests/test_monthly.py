@@ -81,6 +81,47 @@ class Monthly(unittest.TestCase):
         json.dump({"sent": ["2026-11"]}, open(os.path.join(self.d, "data", "monthly", "sent.json"), "w"))
         self.assertFalse(M.due(datetime(2026, 12, 1, 10, 0, tzinfo=TZ))[0])
 
+    def test_imbalance_estimate_with_dez(self):
+        mk(self.d, "2026-11-01", [1000.0] * 24, price=[2000.0] * 24)   # tahmin 0,92 MWh/saat
+        mk(self.d, "2026-11-02", [1000.0] * 24, price=[2000.0] * 24)   # DEZ yok
+        os.makedirs(os.path.join(self.d, "data", "dez"))
+        dz = [-8000.0] * 12 + [5000.0] * 11 + [None]
+        json.dump({"2026-11-01": {"p": dz, "i": [1.0] * 24}}, open(os.path.join(self.d, "data", "dez", "2026-11.json"), "w"))
+        S = self.run_month()
+        im = S["imbalance"]
+        self.assertEqual((im["days"], im["est_days"], im["hours"]), (1, 1, 23))
+        e = M.err_mwh(0.92)
+        self.assertTrue(0.201 <= e <= 0.204)
+        da = 2000 - 15 * 20
+        exp = 0.5 * e * (12 * abs(da + 8000) + 11 * abs(da - 5000))
+        self.assertAlmostEqual(im["est_lei"], round(exp), delta=2)
+        self.assertAlmostEqual(im["est_max_lei"], round(2 * exp), delta=2)
+        self.assertAlmostEqual(im["est_mwh"], round(23 * e, 1), places=1)
+        self.assertEqual(im["opem_lei_same_days"], round(24 * 0.92 * da))
+        for lang in M.T:
+            txt = M.message(S, lang)
+            self.assertIn("⚖️", txt)
+            M.xlsx(S, lang, os.path.join(self.d, f"i_{lang}.xlsx"))
+
+    def test_imbalance_measured_and_missing(self):
+        mk(self.d, "2026-11-03", [1000.0] * 24, price=[2000.0] * 24)
+        S = self.run_month()
+        self.assertEqual(S["imbalance"]["days"], 0)
+        self.assertIn("DEZ", M.message(S, "tr"))
+        rows = "".join(f"2026-11-03 {h:02d}:00,800\n" for h in range(24))
+        open(os.path.join(self.d, "actual.csv"), "w").write("saat,kwh\n" + rows)
+        json.dump({"days": {"2026-11-03": {"cost_mdl": 1234, "surplus_mwh": 0.0, "shortfall_mwh": 2.88, "dez_hours": 24}}},
+                  open(os.path.join(self.d, "imbalance.json"), "w"))
+        S = self.run_month()
+        im = S["imbalance"]
+        self.assertEqual((im["act_days"], im["act_lei"], im["est_days"]), (1, 1234, 0))
+        self.assertIn("1.234", M.message(S, "tr"))
+
+    def test_err_bins_monotone(self):
+        xs = [M.err_mwh(f / 10) for f in range(0, 21)]
+        self.assertTrue(all(b >= a - 1e-9 for a, b in zip(xs, xs[1:])))
+        self.assertGreater(xs[0], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

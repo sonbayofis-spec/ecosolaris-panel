@@ -1020,7 +1020,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     Array.prototype.forEach.call($("bess-tabs").querySelectorAll("button"),function(b){b.addEventListener("click",function(){BSEL=b.getAttribute("data-k");renderBess()})});
     var sum=function(a){return a.reduce(function(x,y){return x+y},0)},ch=sum(r.charge),di=sum(r.discharge),est=r.price_src!=="opem";
     var spP=P.spread_eur>=0?P.spread_eur:15,sp=SPR!==null?SPR:spP,dl=(spP-sp)*(P.eur_mdl||0),rec=Math.abs(dl)>0.5,exA=r.extra_mdl+dl*(di-ch),baA=r.base_mdl+dl*sum(r.wind);
-    $("bess-m").innerHTML='<div class="info"><span>'+t("bess_m_shift")+'</span><b>'+fmt(di,2)+' MWh</b><span>'+(di>0.005?t("bess_m_shift_s",{c:fmt(ch,2),l:fmt(ch-di,2)}):t("bess_none"))+'</span></div>'+
+    $("bess-m").innerHTML='<div class="info"><span>'+t("bess_m_shift")+'</span><b>'+fmt(di,2)+' MWh</b><span>'+(di>0.005?t("bess_m_shift_s",{c:fmt(ch,2),l:fmt(r.loss_mwh!=null?r.loss_mwh:ch-di,2)}):t("bess_none"))+'</span></div>'+
       '<div class="info best"><span>'+t("bess_m_extra")+'</span><b>'+(exA>0?"+":"")+fmt(exA,0)+' lei</b><span>'+t("bess_m_extra_s",{b:fmt(baA,0)})+'</span></div>'+
       '<div class="info"><span>'+t("bess_m_src")+'</span><b>'+t(est?"bess_src_est":"bess_src_opem")+'</b><span>'+t(est?"bess_src_est_s":"bess_src_opem_s",{s:fmt(sp*(P.eur_mdl||0),0)})+'</span></div>';
     var si=$("bess-spread");if(si&&document.activeElement!==si)si.value=String(sp).replace(".",LANG==="en"?".":",");
