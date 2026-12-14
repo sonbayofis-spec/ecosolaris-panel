@@ -1,0 +1,137 @@
+{
+ "sources": [
+  {
+   "code": "MD_DEZ_PRICE",
+   "org": "Moldelectrica",
+   "unit": "MDL/MWh",
+   "freq": "hourly",
+   "url": "https://www.moldelectrica.md/ro/electricity/dis_prices",
+   "method": "dosya",
+   "expect": {
+    "kind": "age_days",
+    "max": 2
+   },
+   "last": "2026-12-13T19",
+   "hours": 1211,
+   "updated": "2026-12-14T05:30",
+   "file": "data/dez"
+  },
+  {
+   "code": "MD_DEZ_VOLUME",
+   "org": "Moldelectrica",
+   "unit": "MWh",
+   "freq": "hourly",
+   "url": "https://www.moldelectrica.md/ro/electricity/dis_prices",
+   "method": "dosya",
+   "expect": {
+    "kind": "age_days",
+    "max": 2
+   },
+   "last": "2026-12-13T19",
+   "hours": 1211,
+   "updated": "2026-12-14T05:30",
+   "file": "data/dez"
+  },
+  {
+   "code": "MD_DEZ_FINAL",
+   "org": "Moldelectrica",
+   "unit": "MDL/MWh",
+   "freq": "monthly",
+   "url": "https://www.moldelectrica.md/ro/electricity/dis_prices",
+   "method": "elle",
+   "expect": {
+    "kind": "checked_days",
+    "max": 31
+   },
+   "checked": "2026-12-14",
+   "note": "Moldelectrica arşivinde aylık XLSX 'Preț dezechilibru pentru LUNA' (nihai) ve '(corectat)' (düzeltilmiş). Ağustos 2026 nihai 02.11.2026, düzeltilmiş 03.11.2026'da yayınlandı; yaklaşık 2–3 ay gecikmeli. Dosya data/dez/final/ klasörüne yüklenecek.",
+   "last_published": "2026-08"
+  },
+  {
+   "code": "MD_DEZ_REV",
+   "org": "Moldelectrica",
+   "unit": "MDL/MWh",
+   "freq": "revision",
+   "url": "https://www.moldelectrica.md/ro/electricity/dis_prices",
+   "method": "dosya",
+   "expect": null,
+   "last": null,
+   "count": 0,
+   "file": "data/dez/revisions.json"
+  },
+  {
+   "code": "MD_DAM",
+   "org": "OPEM",
+   "unit": "MDL/MWh",
+   "freq": "daily",
+   "url": "https://www.opem.md/",
+   "method": "otomatik",
+   "expect": {
+    "kind": "day",
+    "ahead": 1,
+    "after_h": 13
+   },
+   "last": "2026-12-15",
+   "updated": "2026-12-14T09:45",
+   "file": "prices.json"
+  },
+  {
+   "code": "RO_DAM",
+   "org": "OPCOM",
+   "unit": "EUR/MWh",
+   "freq": "daily",
+   "url": "https://www.opcom.ro/",
+   "method": "otomatik",
+   "expect": {
+    "kind": "day",
+    "ahead": 1,
+    "after_h": 17
+   },
+   "last": "2026-12-15",
+   "updated": "2026-12-14T14:10",
+   "file": "ropex.json"
+  },
+  {
+   "code": "EUR_MDL",
+   "org": "BNM",
+   "unit": "MDL/EUR",
+   "freq": "workday",
+   "url": "https://www.bnm.md/",
+   "method": "otomatik",
+   "expect": {
+    "kind": "age_days",
+    "max": 1
+   },
+   "last": "2026-12-14",
+   "value": 20.1843,
+   "file": "data/fx"
+  },
+  {
+   "code": "EC_DEZ",
+   "org": "Energocom",
+   "unit": "MDL/MWh",
+   "freq": "irregular",
+   "url": "https://energocom.md/",
+   "method": "elle",
+   "expect": {
+    "kind": "checked_days",
+    "max": 31
+   },
+   "note": "Energocom dengeleme grubu duyuruları; düzenli veri akışı yok. Elle kontrol edilip tarih buraya yazılır."
+  },
+  {
+   "code": "MD_REG",
+   "org": "ANRE",
+   "unit": null,
+   "freq": "on_change",
+   "url": "https://anre.md/",
+   "method": "elle",
+   "expect": {
+    "kind": "checked_days",
+    "max": 31
+   },
+   "checked": "2026-12-13",
+   "note": "ANRE HCA 853/29.12.2025 (tek dengesizlik fiyatı, md. 95, 225, 236, 238) ve 644/2026 (gün içi H-90). Değişiklik olursa tarih ve not güncellenir."
+  }
+ ]
+}

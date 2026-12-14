@@ -6,7 +6,7 @@ gönderilen anahtarlar data/alerts/sent.json'da tutulur (iş akışı commit ede
 
 Ortam: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (ilk alıcı). ALERT_DRY=1: göndermeden yazdırır.
 Saatler Moldova saatidir. Eşikler: OPEM 12:30 (sonuçlar teklif kapanışı 09:30'dan sonra gelir), ROPEX 17:00
-(OPCOM ≈13:00 CET'te yayınlar), BESS planı 13:30.
+(OPCOM ≈13:00 CET'te yayınlar), BESS planı 13:30; DEZ verisi 2 günden eskiyse 10:00 (sources.json).
 """
 import json, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timedelta
@@ -17,6 +17,7 @@ import mdtime
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(ROOT, "data", "alerts", "sent.json")
 KEEP_DAYS = 8
+DEZ_MAX_DAYS = 2   # DEZ verisi (MD_DEZ_PRICE) bundan eskiyse günde bir uyarı, 10:00'dan sonra
 
 
 def load(name, root=ROOT):
@@ -32,7 +33,7 @@ def has_day(obj, day):
     return bool(d) and len(d) == mdtime.hours_in_day(day)
 
 
-def due(now, prices, ropex, bess, sent):
+def due(now, prices, ropex, bess, sent, sources=None):
     """Gönderilmesi gereken uyarılar: [(anahtar, metin)]. `sent`: daha önce gönderilmiş anahtarlar."""
     tm = (now + timedelta(days=1)).strftime("%Y-%m-%d")
     hm = now.hour + now.minute / 60
@@ -46,6 +47,13 @@ def due(now, prices, ropex, bess, sent):
     if bess is not None and hm >= 13.5 and tm not in (bess.get("days") or {}):
         out.append((f"bess:{tm}", f"⚠️ <b>Ecosolaris veri uyarısı</b>\nYarının ({tm}) BESS planı {now:%H:%M} itibarıyla hâlâ yok. "
                     "BESS iş akışını kontrol et."))
+    dz = next((x for x in (sources or {}).get("sources", []) if x.get("code") == "MD_DEZ_PRICE"), None)
+    td = now.strftime("%Y-%m-%d")
+    if dz is not None and hm >= 10:
+        last = (dz.get("last") or "")[:10]
+        if not last or last < (now - timedelta(days=DEZ_MAX_DAYS)).strftime("%Y-%m-%d"):
+            out.append((f"dez:{td}", f"⚠️ <b>Ecosolaris veri uyarısı</b>\nMoldelectrica DEZ fiyatının son verisi {last or 'yok'}. "
+                        "Dengesizlik hesapları eski kalıyor; DEZ dosyasını data/dez'e yükle ya da otomatik çekmeyi kontrol et."))
     return [(k, m) for k, m in out if k not in sent]
 
 
@@ -63,7 +71,7 @@ def main(now=None, root=ROOT):
     now = now or datetime.now(ZoneInfo("Europe/Chisinau"))
     state = os.path.join(root, "data", "alerts", "sent.json")
     sent = set((load(os.path.join("data", "alerts", "sent.json"), root) or {}).get("sent", []))
-    todo = due(now, load("prices.json", root), load("ropex.json", root), load("bess.json", root), sent)
+    todo = due(now, load("prices.json", root), load("ropex.json", root), load("bess.json", root), sent, load("sources.json", root))
     if not todo:
         print("Veri uyarısı gerekmiyor.")
         return 0

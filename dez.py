@@ -19,7 +19,7 @@ Erişim: Moldelectrica GitHub sunucularına 403 veriyor (grid_log.py ile görül
 Özet (dez.json): son STATS_DAYS günde, saatlik OPEM − trader payı ile birlikte, 1 MWh fazla/eksik teslimin ortalama
 bedeli. bess_intraday ve imbalance bunu kullanır. Sapma bedeli = (gerçek − program) × (gün öncesi net fiyat − DEZ).
 """
-import csv, glob, io, json, os, sys, urllib.request, zipfile
+import csv, glob, hashlib, io, json, os, sys, urllib.request, zipfile
 from datetime import date, datetime, timedelta
 
 import mdtime
@@ -28,6 +28,8 @@ from margin import SPREAD_EUR, eur_mdl
 DIR = os.path.join("data", "dez")
 PRICE_DIR = os.path.join("data", "prices")
 SUMMARY = "dez.json"
+REV_FILE = "revisions.json"     # MD_DEZ_REV: değişen operatif fiyatların eski/yeni değeri (silinmez)
+SEEN_FILE = "processed.json"    # işlenmiş yükleme dosyalarının özeti: aynı dosya ikinci kez uygulanmaz
 URL = "https://moldelectrica.md/utils/archive3.php?id=-3&date1={a}&date2={b}"
 STATS_DAYS = 30
 # dez.json yoksa ya da yeterli gün yoksa kullanılan değerler (23.10–13.12.2026, 1.211 saat, OPEM − 15 EUR, 20,19 MDL/EUR):
@@ -86,27 +88,53 @@ def load_month(ym):
         return {}
 
 
-def store(rows):
-    """rows: parse() çıktısı. Aylık dosyalara yazar: {gün: {"p": [24], "i": [24]}} (eksik saat null). Değişen gün sayısı."""
+def store(rows, src="", at=None):
+    """rows: parse() çıktısı. Aylık dosyalara yazar: {gün: {"p": [24], "i": [24]}} (eksik saat null). Değişen gün sayısı.
+
+    Daha önce dolu bir saatin fiyatı ya da dengesizliği değişirse (Moldelectrica düzeltmesi) eski ve yeni değer
+    revisions.json'a eklenir (MD_DEZ_REV); kayıt silinmez."""
     by_month = {}
     for (day, hh), v in rows.items():
         by_month.setdefault(day[:7], {}).setdefault(day, {})[hh] = v
-    changed = 0
+    changed, revs = 0, []
+    at = at or datetime.now(mdtime.TZ).strftime("%Y-%m-%dT%H:%M")
     for ym, days in sorted(by_month.items()):
         cur = load_month(ym)
         for day, hours in days.items():
             if mdtime.hours_in_day(day) != 24:
                 continue  # yaz saati günü: arşiv vermiyor, 25 saatlik etiket ayrılamaz
             rec = cur.get(day) or {"p": [None] * 24, "i": [None] * 24}
+            rec = {"p": list(rec["p"]), "i": list(rec["i"])}
             for hh, (p, i) in hours.items():
-                rec["p"][int(hh)], rec["i"][int(hh)] = p, i
+                h = int(hh)
+                op, oi = rec["p"][h], rec["i"][h]
+                if op is not None and (op, oi) != (p, i):
+                    revs.append({"day": day, "h": h, "p_old": op, "p_new": p, "i_old": oi, "i_new": i, "at": at, "src": src})
+                rec["p"][h], rec["i"][h] = p, i
             if cur.get(day) != rec:
                 cur[day] = rec
                 changed += 1
         os.makedirs(DIR, exist_ok=True)
         with open(os.path.join(DIR, ym + ".json"), "w", encoding="utf-8") as f:
             json.dump(dict(sorted(cur.items())), f, ensure_ascii=False, separators=(",", ":"))
+    if revs:
+        log = load_json(os.path.join(DIR, REV_FILE), [])
+        log.extend(revs)
+        with open(os.path.join(DIR, REV_FILE), "w", encoding="utf-8") as f:
+            json.dump(log, f, ensure_ascii=False, indent=0)
     return changed
+
+
+def load_json(p, default):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def revisions():
+    return load_json(os.path.join(DIR, REV_FILE), [])
 
 
 def day_prices(day):
@@ -191,11 +219,25 @@ def penalties():
 
 
 def main(argv):
-    rows = {}
+    # Yüklenen dosyalar yalnızca ilk görüldüklerinde uygulanır (içerik özetiyle); böylece eski bir CSV, sonradan çekilen
+    # düzeltilmiş değerin üzerine her çalışmada yeniden yazılmaz.
+    seen_p = os.path.join(DIR, SEEN_FILE)
+    seen = load_json(seen_p, {})
+    ch, seen_new = 0, dict(seen)
     for p in sorted(glob.glob(os.path.join(DIR, "*.csv")) + glob.glob(os.path.join(DIR, "*.zip"))):
+        with open(p, "rb") as f:
+            h = hashlib.sha1(f.read()).hexdigest()
+        name = os.path.basename(p)
+        if seen.get(name) == h:
+            continue
         got = parse(read_file(p))
-        print(f"{os.path.basename(p)}: {len(got)} saat")
-        rows.update(got)
+        print(f"{name}: {len(got)} saat")
+        ch += store(got, src=name) if got else 0
+        seen_new[name] = h
+    if seen_new != seen:
+        os.makedirs(DIR, exist_ok=True)
+        with open(seen_p, "w", encoding="utf-8") as f:
+            json.dump(dict(sorted(seen_new.items())), f, ensure_ascii=False, indent=0)
     if "--fetch" in argv:
         rest = [a for a in argv if a != "--fetch"]
         d2 = date.fromisoformat(rest[1]) if len(rest) > 1 else datetime.now(mdtime.TZ).date()
@@ -203,10 +245,9 @@ def main(argv):
         try:
             got = fetch(d1, d2)
             print(f"Moldelectrica: {len(got)} saat")
-            rows.update(got)
+            ch += store(got, src="moldelectrica") if got else 0
         except Exception as e:  # 403 (GitHub), ağ hatası: yüklenen dosyalarla devam
             print(f"Moldelectrica'dan alınamadı: {e}")
-    ch = store(rows) if rows else 0
     s = stats()
     old = {}
     try:
