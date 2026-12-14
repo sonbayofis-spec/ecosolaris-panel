@@ -186,6 +186,11 @@ table.oxb td:first-child,table.oxc td:first-child{text-align:left}table.oxb tr.t
 .accm .info b{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .accm .info.best{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--panel)}
 table.acct{min-width:420px}
+.rdyt{min-width:900px}.rdyt th,.rdyt td{text-align:left;vertical-align:top}.rdyt td{font-family:inherit;font-size:13px;white-space:normal;line-height:1.4}.rdyt td:first-child{min-width:260px}.rdyt tr.rg td{background:var(--soft);font-weight:800;font-size:12.5px;letter-spacing:.02em}.rdyt small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.rdyt small.lt{color:var(--bad)}.rdyt tr.lt td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.stb.tamam{color:var(--good)}.stb.devam{color:var(--m3)}.stb.baslamadi{color:var(--muted)}.stb.gecikti,.stb.lt{color:var(--bad)}.stb.teyit{color:var(--low)}
+.rdyn{margin:0 0 16px;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--panel);flex-direction:column;gap:3px}.rdyn small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+#rdy-ms .info span+span{margin-top:2px}#rdy-ms .info .lt{color:var(--bad)}#rdy-ms .info b.tb{color:var(--low);font-size:18px}
+.rdyw{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 10px}#s-rdy h3{margin:18px 0 8px;font-size:15px}
 table.arct{min-width:600px}
 .bhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .btag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--low);border:1px solid var(--low);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle}
@@ -242,6 +247,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
 <nav class="snav" aria-label="Bölümler"><div class="wrap" id="snav">
   <button type="button" data-go="s-sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-i="nav_sum"></span></button>
   <button type="button" data-go="s-ops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span data-i="nav_ops"></span></button>
+  <button type="button" data-go="s-rdy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span data-i="nav_rdy"></span></button>
   <button type="button" data-go="s-chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-8 8-4s5 2 10-6"/></svg><span data-i="nav_chart"></span></button>
   <button type="button" data-go="s-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="nav_week"></span></button>
   <button type="button" data-go="s-bess" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 10.5v3M11.5 9.5l-2 2.7h3l-2 2.8"/></svg><span data-i="nav_bess"></span></button>
@@ -301,6 +307,20 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       <div class="tw"><table class="acct oxc" id="ox-int"></table></div>
       <p class="d" id="ox-ems"></p>
     </div>
+  </section>
+
+  <section class="panel" id="s-rdy" hidden>
+    <div class="head"><div><h2 data-i="rdy_title"></h2><p class="d" data-i="rdy_desc"></p></div></div>
+    <div class="opsg" id="rdy-ms"></div>
+    <div class="info rdyn" id="rdy-next"></div>
+    <div class="opsc"><div><h3 id="rdy-bh"></h3><ul class="opsl" id="rdy-bl"></ul></div><div><h3 data-i="rdy_imp"></h3><ul class="opsl" id="rdy-im"></ul></div></div>
+    <h3 data-i="rdy_wi"></h3><p class="d" data-i="rdy_wi_d"></p>
+    <div class="rdyw"><label class="oxsel"><span data-i="rdy_wi_t"></span><select id="rdy-wt"></select></label><label class="oxsel"><span data-i="rdy_wi_n"></span><select id="rdy-wn"></select></label></div>
+    <ul class="opsl" id="rdy-wr"></ul>
+    <h3 data-i="rdy_all"></h3>
+    <div class="tw"><table class="acct rdyt"><thead id="rdy-th"></thead><tbody id="rdy-rows"></tbody></table></div>
+    <details class="bdet"><summary id="rdy-ph"></summary><ul class="opsl" id="rdy-pl"></ul></details>
+    <p class="d" id="rdy-note"></p>
   </section>
 
   <section class="panel" id="s-chart">
@@ -464,6 +484,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       f2:"<b>Saha düzeltmesi.</b> Modeller sahayı 9–25 km'lik ızgarayla görür ve Pojăreni sırtındaki hızlanmayı kaçırır. Rüzgâr hızları ×1,14 ile düzeltilir. Bu katsayıyla 10 yıllık ERA5 verisinden çıkan yıllık brüt üretim 4,65 GWh'dir (Global Wind Atlas, ERA5 ve Tempelfelde'deki gerçek üretimle yapılan kontrolün ortası). Net verim (%92) ve profil düzeltmesinden sonra 25 yıllık ortalama net üretim yaklaşık 4,1 GWh'dir (Uzun dönem bölümü). Katsayı bir ölçüm değil bir tahmindir: ±0,05 sapma üretimi yaklaşık %14 değiştirir. Bu yüzden MWh kartında ×1,05 ve ×1,25 senaryoları da gösterilir.",
       f3:"<b>Hesap.</b> 10–180 m rüzgâr profilinden rotorun 60–150 m aralığındaki enerji eşdeğeri hız bulunur, her saatin sıcaklığından hesaplanan hava yoğunluğuna göre düzeltilir (yıllık ortalama ≈1,2 kg/m³) ve V90-2.0 MW güç eğrisinden (OEDB) güce çevrilir. MWh toplamlarında %92 net verim uygulanır. Aylık normaller 2001–2025 ERA5 ortalamasıdır (net, Uzun dönem bölümündeki P50).",
       f4:"Üç model birbirinden ayrıldığında aralık genişler ve tahmin güvenilirliği Orta ya da Düşük görünür. Gerçek üretim sayaç ve SCADA kayıtlarıyla ayrıca takip edilir.",
+      nav_rdy:"Hazırlık",rdy_title:"İlk ticari teslimata hazırlık",rdy_desc:"Fiziksel kurulum, saha testleri, kabul evrakı, sayaç doğrulaması ve trader/PRE hazırlığı tek listede. Her iş için sorumlu, onaylı hedef tarih, durum, önce bitmesi gereken iş ve kanıt belgesi. Onaylı tarih yalnızca yazılı ve iki tarafça kabul edilmiş tarihtir; yoksa \"Teyit bekliyor\" yazar.",rdy_tb:"Teyit bekliyor",rdy_m_site_done:"Saha bitişi",rdy_m_tech_accept:"Teknik kabul",rdy_m_first_delivery:"İlk ticari teslimat",rdy_m_ok:"onaylı tarih",rdy_plan:"Plan: {d} ({s}), onaylı değil",rdy_fc:"Ön koşullara göre en erken: {d}",rdy_fc_none:"Öngörü hesaplanamıyor",rdy_fc_unk:"{n} ön koşulun tarihi yok",rdy_aff:"Gecikmeden etkileniyor: {r} · aksiyon: {o}",rdy_pend:"Teyit bekleyen alan",rdy_pend_s:"{a} sorumlu · {b} tarih · {c} durum · {e} kanıt",rdy_next:"Sıradaki aksiyon",rdy_next_s:"Aksiyon: {o} · Kanıt: {e}",rdy_next_none:"İlk ticari teslimatı engelleyen açık iş yok.",rdy_bh:"Şu anda ilk ticari teslimatı engelleyen işler ({n})",rdy_bl_s:"{o} · hedef: {d} · {s}",rdy_imp:"Gecikmeler ve etkisi",rdy_imp_none:"Şu an geciken ön koşul yok.",rdy_why_status:"gecikti",rdy_why_overdue:"hedef tarihi {d} geçti",rdy_why_plan:"ön koşulu hedef tarihinden sonra bitiyor",rdy_imp_s:"→ etkilenen {n} iş: {l} · aksiyon: {o}",rdy_dl:"{t}: öngörü {f}, son tarih {d} ({s}) aşılıyor · aksiyon: {o}",rdy_wi:"Gecikme denemesi",rdy_wi_d:"Bir işi seçip kaç gün geciktiğini girin; panel hangi sonraki işlerin ve kilometre taşlarının etkileneceğini ve aksiyonun kimde olduğunu gösterir. Yalnızca bu tarayıcıda hesaplanır, kayıt değiştirmez.",rdy_wi_t:"İş",rdy_wi_n:"Gecikme",rdy_wi_pick:"— seçin —",rdy_wi_days:"{n} gün",rdy_wi_h:"{t} {n} gün gecikirse {k} iş etkilenir. Aksiyon: {o}.",rdy_wi_shift:"{a} → {b}",rdy_wi_nod:"tarih yok, sırası kayar",rdy_all:"Tüm işler",rdy_h_task:"İş",rdy_h_owner:"Sorumlu",rdy_h_target:"Onaylı hedef tarih",rdy_h_status:"Durum",rdy_h_deps:"Önce tamamlanması gereken",rdy_h_ev:"Kanıt belgesi",rdy_g_fiz:"Fiziksel kurulum",rdy_g_test:"Saha testleri",rdy_g_evrak:"Kabul evrakı ve izinler",rdy_g_sayac:"Sayaç doğrulaması",rdy_g_trader:"Trader / PRE hazırlığı",rdy_s_tamam:"Tamamlandı",rdy_s_devam:"Devam ediyor",rdy_s_baslamadi:"Başlamadı",rdy_s_gecikti:"Gecikti",rdy_s_teyit:"Teyit bekliyor",rdy_late:"Gecikmede",rdy_slip:"+{n} gün",rdy_dl_s:"Son tarih: {d} ({s})",rdy_ev_ok:"elde",rdy_ev_no:"henüz yok",rdy_none:"—",rdy_ph:"Teyit bekleyen alanlar ({n})",rdy_f_owner:"sorumlu",rdy_f_target:"onaylı hedef tarih",rdy_f_status:"durum",rdy_f_evidence:"kanıt belgesi",rdy_note:"Kaynak: {s}. Kayıt güncellemesi: {u}. Liste readiness.json dosyasından okunur; bir iş bitince ya da tarih yazılı onaylanınca o dosya güncellenir. Gecikme hesabı: tarihi geçen ya da \"gecikti\" işaretli iş, kendisine bağlı bütün sonraki işleri etkiler; aksiyon o işin sorumlusundadır.",
       price_aria:"Satış fiyatı, lei/kWh"},
     en:{loc:"en-GB",
       days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
@@ -493,6 +514,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       f2:"<b>Site correction.</b> The models see the site on a 9–25 km grid and miss the speed-up over the Pojăreni ridge. Wind speeds are multiplied by 1.14. With this factor, ten years of ERA5 data give a gross 4.65 GWh a year, the middle of our check against Global Wind Atlas, ERA5 and the turbine's real output at Tempelfelde. After 92% net efficiency and the profile correction, the 25-year average net output is about 4.1 GWh a year (Long term section). The factor is an estimate, not a measurement: an error of ±0.05 changes output by about 14%. The output card therefore also shows ×1.05 and ×1.25 scenarios.",
       f3:"<b>Method.</b> From the 10–180 m wind profile we take the energy-equivalent speed over the rotor (60–150 m), correct it for the air density of each hour, worked out from its temperature (yearly average ≈1.2 kg/m³), and convert it with the V90-2.0 MW power curve (OEDB). MWh totals include 92% net efficiency. Monthly normals are 2001–2025 ERA5 averages (net, the P50 in the Long term section).",
       f4:"When the three models disagree the range widens and Forecast confidence shows Medium or Low. Actual output is tracked separately from the meter and SCADA.",
+      nav_rdy:"Readiness",rdy_title:"Readiness for the first commercial delivery",rdy_desc:"Physical installation, site tests, acceptance documents, meter verification and trader/PRE preparation in one list. Each task shows the owner, the approved target date, the status, what must be finished first and the evidence document. An approved date is one agreed in writing by both sides; otherwise it reads \"Awaiting confirmation\".",rdy_tb:"Awaiting confirmation",rdy_m_site_done:"Site completion",rdy_m_tech_accept:"Technical acceptance",rdy_m_first_delivery:"First commercial delivery",rdy_m_ok:"approved date",rdy_plan:"Plan: {d} ({s}), not approved",rdy_fc:"Earliest from prerequisites: {d}",rdy_fc_none:"No forecast possible",rdy_fc_unk:"{n} prerequisites have no date",rdy_aff:"Affected by a delay: {r} · action: {o}",rdy_pend:"Fields awaiting confirmation",rdy_pend_s:"{a} owner · {b} date · {c} status · {e} evidence",rdy_next:"Next action",rdy_next_s:"Action: {o} · Evidence: {e}",rdy_next_none:"No open task is blocking the first commercial delivery.",rdy_bh:"Tasks blocking the first commercial delivery now ({n})",rdy_bl_s:"{o} · target: {d} · {s}",rdy_imp:"Delays and their impact",rdy_imp_none:"No prerequisite is late right now.",rdy_why_status:"is late",rdy_why_overdue:"target date {d} has passed",rdy_why_plan:"a prerequisite finishes after the target date",rdy_imp_s:"→ {n} tasks affected: {l} · action: {o}",rdy_dl:"{t}: forecast {f} misses the deadline {d} ({s}) · action: {o}",rdy_wi:"Delay test",rdy_wi_d:"Pick a task and how many days it slips; the panel shows which later tasks and milestones are affected and who has to act. Calculated in this browser only; nothing is saved.",rdy_wi_t:"Task",rdy_wi_n:"Delay",rdy_wi_pick:"— choose —",rdy_wi_days:"{n} days",rdy_wi_h:"If {t} slips {n} days, {k} tasks are affected. Action: {o}.",rdy_wi_shift:"{a} → {b}",rdy_wi_nod:"no date, its turn moves back",rdy_all:"All tasks",rdy_h_task:"Task",rdy_h_owner:"Owner",rdy_h_target:"Approved target date",rdy_h_status:"Status",rdy_h_deps:"Must be finished first",rdy_h_ev:"Evidence document",rdy_g_fiz:"Physical installation",rdy_g_test:"Site tests",rdy_g_evrak:"Acceptance documents and permits",rdy_g_sayac:"Meter verification",rdy_g_trader:"Trader / PRE preparation",rdy_s_tamam:"Done",rdy_s_devam:"In progress",rdy_s_baslamadi:"Not started",rdy_s_gecikti:"Late",rdy_s_teyit:"Awaiting confirmation",rdy_late:"Delayed",rdy_slip:"+{n} days",rdy_dl_s:"Deadline: {d} ({s})",rdy_ev_ok:"on file",rdy_ev_no:"not yet",rdy_none:"—",rdy_ph:"Fields awaiting confirmation ({n})",rdy_f_owner:"owner",rdy_f_target:"approved target date",rdy_f_status:"status",rdy_f_evidence:"evidence document",rdy_note:"Sources: {s}. Record updated: {u}. The list is read from readiness.json; when a task is finished or a date is approved in writing, that file is updated. Delay logic: a task past its date or marked late affects every later task that depends on it; the action lies with that task's owner.",
       price_aria:"Selling price, lei/kWh"},
     ro:{loc:"ro-RO",
       days:["Dum","Lun","Mar","Mie","Joi","Vin","Sâm"],mon:["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","noi","dec"],
@@ -522,6 +544,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       f2:"<b>Corecția amplasamentului.</b> Modelele văd amplasamentul pe o rețea de 9–25 km și ratează accelerarea vântului pe dealul de la Pojăreni. Vitezele sunt înmulțite cu 1,14. Cu acest factor, zece ani de date ERA5 dau o producție brută de 4,65 GWh pe an, mijlocul verificării noastre cu Global Wind Atlas, ERA5 și producția reală a turbinei la Tempelfelde. După randamentul net de 92% și corecția de profil, media netă pe 25 de ani este de circa 4,1 GWh pe an (secțiunea Termen lung). Factorul este o estimare, nu o măsurătoare: o eroare de ±0,05 schimbă producția cu circa 14%. De aceea cardul de producție arată și scenariile ×1,05 și ×1,25.",
       f3:"<b>Calcul.</b> Din profilul vântului 10–180 m se obține viteza echivalentă energetic pe rotor (60–150 m), corectată pentru densitatea aerului din fiecare oră, calculată din temperatură (medie anuală ≈1,2 kg/m³), și transformată cu curba de putere V90-2.0 MW (OEDB). Totalurile MWh includ un randament net de 92%. Normalele lunare sunt medii ERA5 2001–2025 (nete, P50 din secțiunea Termen lung).",
       f4:"Când cele trei modele nu concordă, intervalul se lărgește și Încrederea în prognoză apare medie sau scăzută. Producția reală se urmărește separat, din contor și SCADA.",
+      nav_rdy:"Pregătire",rdy_title:"Pregătirea primei livrări comerciale",rdy_desc:"Instalarea fizică, testele pe șantier, documentele de recepție, verificarea contorului și pregătirea trader/PRE într-o singură listă. Pentru fiecare lucrare: responsabil, termen aprobat, stare, ce trebuie terminat înainte și documentul doveditor. Un termen aprobat este unul convenit în scris de ambele părți; altfel apare „Așteaptă confirmare”.",rdy_tb:"Așteaptă confirmare",rdy_m_site_done:"Finalizarea șantierului",rdy_m_tech_accept:"Recepția tehnică",rdy_m_first_delivery:"Prima livrare comercială",rdy_m_ok:"termen aprobat",rdy_plan:"Plan: {d} ({s}), neaprobat",rdy_fc:"Cel mai devreme, după condițiile prealabile: {d}",rdy_fc_none:"Prognoza nu se poate calcula",rdy_fc_unk:"{n} condiții prealabile fără dată",rdy_aff:"Afectat de o întârziere: {r} · acțiune: {o}",rdy_pend:"Câmpuri care așteaptă confirmare",rdy_pend_s:"{a} responsabil · {b} termen · {c} stare · {e} dovadă",rdy_next:"Următoarea acțiune",rdy_next_s:"Acțiune: {o} · Dovadă: {e}",rdy_next_none:"Nicio lucrare deschisă nu blochează prima livrare comercială.",rdy_bh:"Lucrări care blochează acum prima livrare comercială ({n})",rdy_bl_s:"{o} · termen: {d} · {s}",rdy_imp:"Întârzieri și efectul lor",rdy_imp_none:"Nicio condiție prealabilă nu întârzie acum.",rdy_why_status:"întârzie",rdy_why_overdue:"termenul {d} a trecut",rdy_why_plan:"o condiție prealabilă se termină după termen",rdy_imp_s:"→ {n} lucrări afectate: {l} · acțiune: {o}",rdy_dl:"{t}: prognoza {f} depășește termenul-limită {d} ({s}) · acțiune: {o}",rdy_wi:"Test de întârziere",rdy_wi_d:"Alegeți o lucrare și câte zile întârzie; panoul arată ce lucrări și etape ulterioare sunt afectate și cine trebuie să acționeze. Calculat doar în acest browser; nu se salvează nimic.",rdy_wi_t:"Lucrare",rdy_wi_n:"Întârziere",rdy_wi_pick:"— alegeți —",rdy_wi_days:"{n} zile",rdy_wi_h:"Dacă {t} întârzie {n} zile, sunt afectate {k} lucrări. Acțiune: {o}.",rdy_wi_shift:"{a} → {b}",rdy_wi_nod:"fără dată, rândul ei se amână",rdy_all:"Toate lucrările",rdy_h_task:"Lucrare",rdy_h_owner:"Responsabil",rdy_h_target:"Termen aprobat",rdy_h_status:"Stare",rdy_h_deps:"Trebuie terminat înainte",rdy_h_ev:"Document doveditor",rdy_g_fiz:"Instalare fizică",rdy_g_test:"Teste pe șantier",rdy_g_evrak:"Documente de recepție și autorizații",rdy_g_sayac:"Verificarea contorului",rdy_g_trader:"Pregătire trader / PRE",rdy_s_tamam:"Finalizat",rdy_s_devam:"În curs",rdy_s_baslamadi:"Neînceput",rdy_s_gecikti:"Întârziat",rdy_s_teyit:"Așteaptă confirmare",rdy_late:"Întârziat",rdy_slip:"+{n} zile",rdy_dl_s:"Termen-limită: {d} ({s})",rdy_ev_ok:"există",rdy_ev_no:"încă nu",rdy_none:"—",rdy_ph:"Câmpuri care așteaptă confirmare ({n})",rdy_f_owner:"responsabil",rdy_f_target:"termen aprobat",rdy_f_status:"stare",rdy_f_evidence:"document doveditor",rdy_note:"Surse: {s}. Actualizare: {u}. Lista se citește din readiness.json; când o lucrare se termină sau un termen se aprobă în scris, fișierul se actualizează. Logica întârzierii: o lucrare cu termenul depășit sau marcată întârziată afectează toate lucrările ulterioare care depind de ea; acțiunea revine responsabilului acelei lucrări.",
       price_aria:"Preț de vânzare, lei/kWh"}
   };
   var LANG="tr";
@@ -1119,6 +1142,118 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
   function hoursSince(s){if(!s)return null;var a=parseT(s),b=parseT(wallNow());return Math.max(0,Math.round((Date.UTC(b.y,b.mo,b.d,b.h,b.mi)-Date.UTC(a.y,a.mo,a.d,a.h,a.mi))/36e5))}
   function mean24(a){if(!a||a.length<23||a.length>25)return null;var s=0;for(var i=0;i<a.length;i++){if(a[i]==null)return null;s+=a[i]}return s/a.length}
   function dayByDate(key){var r=null;if(D&&DAYS)DAYS.forEach(function(dd){if(dd.idx.length&&T[dd.idx[0]].slice(0,10)===key)r=dd});return r}
+  // ===== İlk ticari teslimata hazırlık (s-rdy): readiness.json'u okur, bağımlılıkları hesaplar =====
+  // RDY-CALC-START (tests/readiness.mjs bu bloğu ayrıca çalıştırır; DOM kullanmaz)
+  function rdyAdd(d,n){return new Date(Date.parse(d+"T00:00:00Z")+n*864e5).toISOString().slice(0,10)}
+  function rdyDiff(a,b){return Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5)}
+  function rdyMax(a,b){return a==null?b:b==null?a:(a>b?a:b)}
+  function rdyCalc(R,today,wi){
+    var T=(R&&R.tasks)||[],by={},kids={},res={},order=[],seen={};
+    T.forEach(function(x){if(by[x.id])throw new Error("aynı id iki kez: "+x.id);by[x.id]=x;kids[x.id]=[]});
+    T.forEach(function(x){(x.deps||[]).forEach(function(d){if(!by[d])throw new Error(x.id+": bilinmeyen ön koşul "+d);kids[d].push(x.id)})});
+    function visit(id,path){if(seen[id]===2)return;if(seen[id]===1)throw new Error("döngü: "+path.concat(id).join(" → "));seen[id]=1;(by[id].deps||[]).forEach(function(d){visit(d,path.concat(id))});seen[id]=2;order.push(id)}
+    T.forEach(function(x){visit(x.id,[])});
+    order.forEach(function(id){
+      var x=by[id],done=x.status==="tamam",due=x.target||x.plan||null,depF=null,open=[],roots=[],drv=null;
+      (x.deps||[]).forEach(function(d){var r=res[d];if(r.done)return;open.push(d);
+        if(r.fc!=null&&(depF==null||r.fc>depF)){depF=r.fc;drv=d}
+        if(r.late)r.roots.forEach(function(q){if(roots.indexOf(q)<0)roots.push(q)})});
+      var over=!done&&due!=null&&due<today,why=done?null:x.status==="gecikti"?"status":over?"overdue":null;
+      var fc=done?null:rdyMax(rdyMax(due,depF!=null?rdyAdd(depF,x.days||0):null),over?today:null);
+      if(wi&&wi.id===id&&!done){fc=rdyAdd(fc||today,wi.days);why="whatif"}
+      if(why&&roots.indexOf(id)<0)roots.push(id);
+      if(!done&&!roots.length&&due&&fc&&fc>due&&drv){why="plan";roots=[drv]}
+      var dl=!done&&!!x.deadline&&fc!=null&&fc>x.deadline;
+      res[id]={id:id,done:done,due:due,dueKind:x.target?"ok":x.plan?"plan":null,fc:fc,open:open,roots:roots,why:why,
+        late:!done&&(why!=null||roots.length>0||dl),slip:due&&fc&&fc>due?rdyDiff(due,fc):0,dl:dl};
+    });
+    function walk(id,map,acc){(map[id]||[]).forEach(function(n){if(acc.indexOf(n)<0){acc.push(n);walk(n,map,acc)}});return acc}
+    var parents={};T.forEach(function(x){parents[x.id]=x.deps||[]});
+    var idx={};T.forEach(function(x,i){idx[x.id]=i});
+    var ms={};T.forEach(function(x){if(x.milestone){var anc=walk(x.id,parents,[]);ms[x.milestone]={id:x.id,r:res[x.id],undated:anc.filter(function(a){return !res[a].done&&!res[a].due}).length}}});
+    var fd=T.filter(function(x){return x.milestone==="first_delivery"})[0];
+    var blockers=fd?walk(fd.id,parents,[]).filter(function(a){return !res[a].done&&!res[a].open.length&&!by[a].milestone}):[];
+    blockers.sort(function(a,b){var A=res[a],B=res[b];return (B.late-A.late)||(B.dl-A.dl)||((A.due||"9")<(B.due||"9")?-1:(A.due||"9")>(B.due||"9")?1:0)||(idx[a]-idx[b])});
+    var rootIds=[];order.forEach(function(id){if(res[id].late)res[id].roots.forEach(function(q){if(rootIds.indexOf(q)<0)rootIds.push(q)})});
+    rootIds.sort(function(a,b){return idx[a]-idx[b]});
+    var impacts=rootIds.map(function(q){return {root:q,why:res[q].why,owner:by[q].owner||null,
+      affected:T.map(function(x){return x.id}).filter(function(id){return id!==q&&res[id].late&&res[id].roots.indexOf(q)>=0})}});
+    var pending=[];T.forEach(function(x){var r=res[x.id],f=[];
+      if(!r.done){if(!x.owner)f.push("owner");if(!x.target)f.push("target");if(x.status==="teyit")f.push("status")}
+      if(x.evidence_ok==null)f.push("evidence");if(f.length)pending.push({id:x.id,fields:f})});
+    var out={by:by,res:res,order:order,blockers:blockers,next:blockers[0]||null,impacts:impacts,milestones:ms,pending:pending,
+      deadlines:T.map(function(x){return x.id}).filter(function(id){return res[id].dl})};
+    if(wi&&by[wi.id]){var base=rdyCalc(R,today);out.wi={id:wi.id,days:wi.days,owner:by[wi.id].owner||null,
+      affected:walk(wi.id,kids,[]).filter(function(id){return !res[id].done}).sort(function(a,b){return idx[a]-idx[b]})
+        .map(function(id){return {id:id,from:base.res[id].fc,to:res[id].fc,milestone:by[id].milestone||null}})}}
+    return out;
+  }
+  // RDY-CALC-END
+  var RDY=null,RDYWI={id:"",days:14};
+  function loadRdy(){if(typeof fetch!=="function")return;fetch("readiness.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){RDY=j;renderRdy()}).catch(function(){RDY=null;renderRdy()})}
+  function rdyToday(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Chisinau",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+  function rdyD(d){return d?d.split("-").reverse().join("."):""}
+  function rdyTx(o){return o==null?"":typeof o==="string"?o:(o[LANG]||o.tr||"")}
+  function rdyShort(x){var s=rdyTx(x.title),i=s.search(/:|;| \(/);return i>12?s.slice(0,i):s}
+  function rdyOwner(o){return o?esc(o):'<span class="stb bekleniyor">'+t("rdy_tb")+'</span>'}
+  function rdyOwners(C,ids){var a=[];ids.forEach(function(q){var o=C.by[q].owner||t("rdy_tb");if(a.indexOf(o)<0)a.push(o)});return a.join(", ")}
+  function renderRdy(){
+    var s=$("s-rdy");if(!s)return;var nb=document.querySelector('#snav [data-go="s-rdy"]');
+    if(!RDY||!RDY.tasks||!RDY.tasks.length){s.hidden=true;if(nb)nb.hidden=true;return}
+    var C;try{C=rdyCalc(RDY,rdyToday(),RDYWI.id?RDYWI:null)}catch(e){s.hidden=true;if(nb)nb.hidden=true;if(window.console)console.warn("readiness.json:",e.message);return}
+    s.hidden=false;if(nb)nb.hidden=false;
+    var by=C.by,res=C.res,num={};RDY.tasks.forEach(function(x,i){num[x.id]=i+1});
+    var stx=function(id){var x=by[id],r=res[id];return '<span class="stb '+x.status+'">'+t("rdy_s_"+x.status)+'</span>'+(r.late&&x.status!=="gecikti"?' <span class="stb lt">'+t("rdy_late")+(r.slip>0?" "+t("rdy_slip",{n:r.slip}):"")+'</span>':"")};
+    var tgt=function(id){var x=by[id];return x.target?'<b>'+rdyD(x.target)+'</b>':'<span class="stb bekleniyor">'+t("rdy_tb")+'</span>'};
+    var rootTx=function(r){return r.roots.filter(function(q){return q!==r.id}).map(function(q){return esc(rdyShort(by[q]))}).join(", ")};
+    // kilometre taşları
+    var h="";["site_done","tech_accept","first_delivery"].forEach(function(k){var m=C.milestones[k];if(!m)return;var x=by[m.id],r=m.r;
+      h+='<div class="info"><span>'+t("rdy_m_"+k)+' · '+t("rdy_m_ok")+'</span>'+(x.target?'<b>'+rdyD(x.target)+'</b>':'<b class="tb">'+t("rdy_tb")+'</b>');
+      if(x.plan)h+='<span>'+t("rdy_plan",{d:rdyD(x.plan),s:esc(rdyTx(x.plan_src))})+'</span>';
+      h+='<span>'+(r.fc?t("rdy_fc",{d:rdyD(r.fc)}):t("rdy_fc_none"))+(m.undated?" · "+t("rdy_fc_unk",{n:m.undated}):"")+'</span>';
+      if(r.late&&r.roots.length)h+='<span class="lt">'+t("rdy_aff",{r:rootTx(r)||esc(rdyShort(x)),o:esc(rdyOwners(C,r.roots))})+'</span>';
+      h+='</div>'});
+    var cnt={owner:0,target:0,status:0,evidence:0},np=0;C.pending.forEach(function(p){p.fields.forEach(function(f){cnt[f]++;np++})});
+    h+='<div class="info"><span>'+t("rdy_pend")+'</span><b>'+np+'</b><span>'+t("rdy_pend_s",{a:cnt.owner,b:cnt.target,c:cnt.status,e:cnt.evidence})+'</span></div>';
+    $("rdy-ms").innerHTML=h;
+    // sıradaki aksiyon
+    if(C.next){var nx=by[C.next];$("rdy-next").innerHTML='<small>'+t("rdy_next")+'</small><b>'+esc(rdyTx(nx.title))+'</b><span>'+t("rdy_next_s",{o:nx.owner?esc(nx.owner):t("rdy_tb"),e:esc(rdyTx(nx.evidence))})+' · '+stx(C.next)+'</span>'}
+    else $("rdy-next").innerHTML='<small>'+t("rdy_next")+'</small><b>'+t("rdy_next_none")+'</b>';
+    // engelleyen işler
+    $("rdy-bh").textContent=t("rdy_bh",{n:C.blockers.length});
+    $("rdy-bl").innerHTML=C.blockers.map(function(id){var x=by[id],r=res[id];return '<li class="'+(r.late?"b":"w")+'"><i></i><div><b>'+esc(rdyShort(x))+'</b> <span>'+t("rdy_bl_s",{o:x.owner?esc(x.owner):t("rdy_tb"),d:x.target?rdyD(x.target):t("rdy_tb"),s:t("rdy_s_"+x.status)})+'</span></div></li>'}).join("")||'<li><i></i><div>'+t("rdy_next_none")+'</div></li>';
+    // gecikmeler ve etkisi
+    var im=C.impacts.map(function(p){var x=by[p.root],w=p.why==="overdue"?t("rdy_why_overdue",{d:rdyD(x.target||x.plan)}):p.why==="plan"?t("rdy_why_plan"):t("rdy_why_status");
+      var l=p.affected.slice(0,6).map(function(a){return esc(rdyShort(by[a]))}).join(", ")+(p.affected.length>6?" …":"");
+      return '<li class="b"><i></i><div><b>'+esc(rdyShort(x))+'</b> '+w+' <span>'+t("rdy_imp_s",{n:p.affected.length,l:l,o:p.owner?esc(p.owner):t("rdy_tb")})+'</span></div></li>'});
+    C.deadlines.forEach(function(id){var x=by[id];im.push('<li class="b"><i></i><div><span>'+t("rdy_dl",{t:'<b>'+esc(rdyShort(x))+'</b>',f:rdyD(res[id].fc),d:rdyD(x.deadline),s:esc(rdyTx(x.deadline_src)),o:esc(rdyOwners(C,res[id].roots.length?res[id].roots:[id]))})+'</span></div></li>')});
+    $("rdy-im").innerHTML=im.join("")||'<li><i></i><div>'+t("rdy_imp_none")+'</div></li>';
+    // gecikme denemesi
+    var sel=$("rdy-wt"),sn=$("rdy-wn");
+    sel.innerHTML='<option value="">'+t("rdy_wi_pick")+'</option>'+RDY.tasks.filter(function(x){return !res[x.id].done&&!x.milestone}).map(function(x){return '<option value="'+x.id+'"'+(x.id===RDYWI.id?" selected":"")+'>'+esc(rdyShort(x))+'</option>'}).join("");
+    sn.innerHTML=[7,14,30,60].map(function(n){return '<option value="'+n+'"'+(n===RDYWI.days?" selected":"")+'>'+t("rdy_wi_days",{n:n})+'</option>'}).join("");
+    if(!sel._b){sel._b=1;sel.addEventListener("change",function(){RDYWI.id=sel.value;renderRdy()});sn.addEventListener("change",function(){RDYWI.days=+sn.value||14;renderRdy()})}
+    var wr="";if(C.wi){var w=C.wi;
+      wr='<li class="b"><i></i><div>'+t("rdy_wi_h",{t:'<b>'+esc(rdyShort(by[w.id]))+'</b>',n:w.days,k:w.affected.length,o:w.owner?esc(w.owner):t("rdy_tb")})+'</div></li>'+
+        w.affected.map(function(a){var x=by[a.id];return '<li class="w"><i></i><div>'+(a.milestone?'<b>'+esc(rdyShort(x))+'</b>':esc(rdyShort(x)))+' <span>· '+(x.owner?esc(x.owner):t("rdy_tb"))+' · '+(a.from&&a.to?t("rdy_wi_shift",{a:rdyD(a.from),b:rdyD(a.to)}):t("rdy_wi_nod"))+'</span></div></li>'}).join("")}
+    $("rdy-wr").innerHTML=wr;
+    // tüm işler
+    $("rdy-th").innerHTML='<tr><th>'+t("rdy_h_task")+'</th><th>'+t("rdy_h_owner")+'</th><th>'+t("rdy_h_target")+'</th><th>'+t("rdy_h_status")+'</th><th>'+t("rdy_h_deps")+'</th><th>'+t("rdy_h_ev")+'</th></tr>';
+    var rows="";(RDY.groups||[]).forEach(function(g){
+      rows+='<tr class="rg"><td colspan="6">'+t("rdy_g_"+g)+'</td></tr>';
+      RDY.tasks.filter(function(x){return x.group===g}).forEach(function(x){var r=res[x.id];
+        var c1='#'+num[x.id]+' '+(x.milestone?'<b>'+esc(rdyTx(x.title))+'</b>':esc(rdyTx(x.title)))+(x.note?'<small>'+esc(rdyTx(x.note))+'</small>':"")+
+          (r.late&&r.roots.some(function(q){return q!==x.id})?'<small class="lt">'+t("rdy_aff",{r:rootTx(r),o:esc(rdyOwners(C,r.roots))})+'</small>':"");
+        var c3=tgt(x.id)+(x.plan?'<small>'+t("rdy_plan",{d:rdyD(x.plan),s:esc(rdyTx(x.plan_src))})+'</small>':"")+(x.deadline?'<small'+(r.dl?' class="lt"':'')+'>'+t("rdy_dl_s",{d:rdyD(x.deadline),s:esc(rdyTx(x.deadline_src))})+'</small>':"");
+        var c5=(x.deps||[]).map(function(d){var rd=res[d];return '<span'+(rd.late?' style="color:var(--bad)"':'')+'>'+(rd.done?"✓":"○")+" #"+num[d]+" "+esc(rdyShort(by[d]))+'</span>'}).join("<br>")||t("rdy_none");
+        var c6=esc(rdyTx(x.evidence))+'<small>'+(x.evidence_ok===true?"✓ "+t("rdy_ev_ok"):x.evidence_ok===false?t("rdy_ev_no"):'<span class="stb bekleniyor">'+t("rdy_tb")+'</span>')+'</small>';
+        rows+='<tr'+(r.late?' class="lt"':'')+'><td>'+c1+'</td><td>'+rdyOwner(x.owner)+'</td><td>'+c3+'</td><td>'+stx(x.id)+'</td><td>'+c5+'</td><td>'+c6+'</td></tr>'})});
+    $("rdy-rows").innerHTML=rows;
+    // teyit bekleyen alanlar
+    $("rdy-ph").textContent=t("rdy_ph",{n:np});
+    $("rdy-pl").innerHTML=C.pending.map(function(p){return '<li class="w"><i></i><div>#'+num[p.id]+' '+esc(rdyShort(by[p.id]))+' <span>· '+p.fields.map(function(f){return t("rdy_f_"+f)}).join(", ")+'</span></div></li>'}).join("");
+    $("rdy-note").textContent=t("rdy_note",{s:(RDY.sources||[]).map(rdyTx).join("; "),u:rdyD(RDY.updated)});
+  }
   function renderOps(){
     var m=$("ops-m");if(!m)return;
     var td=wallNow().slice(0,10),tm=isoShift(td,1),hr=+wallNow().slice(11,13),P=(BESS&&BESS.params)||{},fx=P.eur_mdl>0?P.eur_mdl:20;
@@ -1299,7 +1434,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       '<p class="d" style="margin:10px 0 0">'+t("inv_note",{d:m[1]})+'</p>';
   }
   (function(){["inv-m","inv-k","inv-l","inv-x"].forEach(function(id){var e=$(id);if(e)e.addEventListener(id==="inv-m"?"change":"input",invCalc)})})();
-  function renderAll(){applyStatic();status();renderAcc();renderTrk();renderArc();renderBess();renderOps();renderOx();renderYear();if(!D)return;tabs();hero();tiles();three();days();table();rose();chart()}
+  function renderAll(){applyStatic();status();renderAcc();renderTrk();renderArc();renderBess();renderOps();renderOx();renderRdy();renderYear();if(!D)return;tabs();hero();tiles();three();days();table();rose();chart()}
 
   Array.prototype.forEach.call($("lang").querySelectorAll("button"),function(b){
     b.addEventListener("click",function(){
@@ -1350,7 +1485,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
 
   applyStatic();
   if(EMBED)useData(fromEmbed(EMBED),false,EMBED.fetched);
-  load();loadAcc();loadTrk();loadPrices();loadRopex();loadAnn();loadOps();
+  load();loadAcc();loadTrk();loadPrices();loadRopex();loadAnn();loadOps();loadRdy();
   setInterval(load,60*60*1000);
   // Eski çevrimdışı önbellek kaldırıldı: tarayıcıda kalmış kayıt varsa sil.
   try{if(typeof navigator!=="undefined"&&navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}catch(e){}
