@@ -16,6 +16,9 @@ on:
       - "data/ems/**"
       - "data/dez/*.csv"
       - "data/dez/*.zip"
+      - "data/program/**"
+      - "data/invoices/**"
+      - ops_config.json
   workflow_dispatch:
 
 permissions:
@@ -48,10 +51,14 @@ jobs:
       - name: Dengesizlik ve SCADA özeti
         continue-on-error: true
         run: pip install -q scipy && python scada.py && python imbalance.py
+      # Santral operasyonları: üretim/program/dengesizlik, program revizyonları, BESS üç senaryo, kabul testi (ops.json).
+      - name: Santral operasyonları
+        continue-on-error: true
+        run: python ops.py
       - name: Sonucu kaydet
         run: |
           mkdir -p data
           git config user.name "ecosolaris-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data tracking.json imbalance.json scada.json dez.json
+          git add data tracking.json imbalance.json scada.json dez.json ops.json
           git diff --staged --quiet || (git commit -m "Üretim takibi" && git pull --rebase && git push)
