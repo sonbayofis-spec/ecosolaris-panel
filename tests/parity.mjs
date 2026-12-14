@@ -77,11 +77,11 @@ if (tileList.length < 2) {
   console.log(tiles.slice(0, 300));
   process.exit(1);
 }
-const prod = tileList[1]; // "24 saat üretim 14,9 MWh modeller 14,9–24,3 MWh | saha belirsizliği dahil: 11,7–19,7 MWh"
+const prod = tileList[1]; // "Önümüzdeki 24 saat üretim 14,9 MWh … modeller 14,9–24,3 MWh | saha katsayısı ×1,05–×1,25 ile (ölçülmedi, ≈ ±%14): 11,7–19,7 MWh"
 console.log("kart:", prod);
 const big = prod.match(/üretim\s+([\d.,]+)\s*MWh/);
 const models = prod.match(/modeller\s+([\d.,]+)–([\d.,]+)/);
-const site = prod.match(/dahil:\s+([\d.,]+)–([\d.,]+)/);
+const site = prod.match(/(?:dahil|ile \([^)]*\)):\s+([\d.,]+)–([\d.,]+)/);
 if (!big || !models || !site) { console.log("HATA  kart metni beklenen biçimde değil"); process.exit(1); }
 const m = Object.values(expected.models);
 check("24 saat üretim (ECMWF) MWh", num(big[1]), expected.models.e);
