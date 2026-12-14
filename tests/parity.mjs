@@ -81,7 +81,7 @@ const prod = tileList[1]; // "Önümüzdeki 24 saat üretim 14,9 MWh … modelle
 console.log("kart:", prod);
 const big = prod.match(/üretim\s+([\d.,]+)\s*MWh/);
 const models = prod.match(/modeller\s+([\d.,]+)–([\d.,]+)/);
-const site = prod.match(/(?:dahil|ile \([^)]*\)):\s+([\d.,]+)–([\d.,]+)/);
+const site = prod.match(/(?:dahil|×[\d.,]+–×[\d.,]+[^:]*):\s+([\d.,]+)–([\d.,]+)/);
 if (!big || !models || !site) { console.log("HATA  kart metni beklenen biçimde değil"); process.exit(1); }
 const m = Object.values(expected.models);
 check("24 saat üretim (ECMWF) MWh", num(big[1]), expected.models.e);
