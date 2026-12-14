@@ -1,0 +1,8 @@
+{
+ "MD_DEZ_FINAL": {"checked": "2026-12-14", "last_published": "2026-08",
+  "note": "Moldelectrica arşivinde aylık XLSX 'Preț dezechilibru pentru LUNA' (nihai) ve '(corectat)' (düzeltilmiş). Ağustos 2026 nihai 02.11.2026, düzeltilmiş 03.11.2026'da yayınlandı; yaklaşık 2–3 ay gecikmeli. Dosya data/dez/final/ klasörüne yüklenecek."},
+ "EC_DEZ": {"checked": null,
+  "note": "Energocom dengeleme grubu duyuruları; düzenli veri akışı yok. Elle kontrol edilip tarih buraya yazılır."},
+ "MD_REG": {"checked": "2026-12-13",
+  "note": "ANRE HCA 853/29.12.2025 (tek dengesizlik fiyatı, md. 95, 225, 236, 238) ve 644/2026 (gün içi H-90). Değişiklik olursa tarih ve not güncellenir."}
+}

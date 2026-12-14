@@ -47,6 +47,11 @@ jobs:
         continue-on-error: true
         run: pip install -q scipy && python bess_intraday.py
       # Yarının fiyatı ya da BESS planı beklenen saatte yoksa ilk alıcıya günde bir uyarı (data_alerts.py). Rapor başarısız olsa da çalışır.
+      # Piyasa veri kaynakları kataloğu (sources.json; ağa çıkmaz, depodaki dosyaları okur). Yalnızca burada üretilir.
+      - name: Veri kaynakları kataloğu
+        if: ${{ !inputs.test_uyari && always() }}
+        continue-on-error: true
+        run: python sources.py
       - name: Veri uyarılarını kontrol et
         if: ${{ !inputs.test_uyari && always() }}
         env:
@@ -68,5 +73,5 @@ jobs:
         run: |
           git config user.name "ecosolaris-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in data/alerts data/ropex ropex.json data/monthly reports/aylik data/bess/intraday; do [ -e "$f" ] && git add -A "$f"; done; true
+          for f in data/alerts data/ropex ropex.json sources.json data/monthly reports/aylik data/bess/intraday; do [ -e "$f" ] && git add -A "$f"; done; true
           git diff --staged --quiet || (git commit -m "Veri uyarıları ve ROPEX" && git pull --rebase && git push)

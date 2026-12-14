@@ -23,6 +23,7 @@ import json, os, sys, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import fx
 import mdtime
 
 TZ = ZoneInfo("Europe/Chisinau")
@@ -38,22 +39,12 @@ LIMIT_MW = 3.96     # sayaçta şebekeye verilebilecek en yüksek güç
 from margin import SPREAD_EUR, EUR_MDL_FALLBACK  # trader payı: tek kaynak margin.py
 WEAR = 0.0          # MDL / satılan MWh; batarya yıpranma payı (üretici verisi gelince)
 Q = 0.02            # hesap adımı, MWh
-BNM = "https://www.bnm.md/en/official_exchange_rates?get_xml=1&date={d}"
 
 
 def eur_rate(day):
-    """BNM resmî EUR kuru; alınamazsa (None, yedek)."""
-    try:
-        req = urllib.request.Request(BNM.format(d=day.strftime("%d.%m.%Y")), headers={"User-Agent": "ecosolaris-panel"})
-        root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
-        for v in root.iter("Valute"):
-            if v.findtext("CharCode") == "EUR":
-                r = float(v.findtext("Value")) / float(v.findtext("Nominal") or 1)
-                if 10 < r < 40:
-                    return r, "bnm"
-    except Exception as e:  # ağ, biçim
-        print(f"BNM kuru alınamadı: {e}", file=sys.stderr)
-    return EUR_MDL_FALLBACK, "fallback"
+    """BNM resmî EUR kuru (fx.py: günlük arşive de yazar); alınamazsa arşivdeki son kur, o da yoksa yedek."""
+    r, src = fx.rate(day)
+    return (r, src) if src != "fallback" else (EUR_MDL_FALLBACK, "fallback")
 
 
 def plan(wind, price, p_mw=P_MW, cap=E_MWH * USABLE, rte=RTE, limit=LIMIT_MW, wear=WEAR, q=Q):
