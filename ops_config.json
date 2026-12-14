@@ -1,0 +1,270 @@
+{
+  "_note": "Santral operasyonları bölümünün girdileri (ops.py). Her alanın değeri, kaynağı ve durumu: dogrulandi = imzalı/onaylı belgede okundu, varsayim = belge yok, değiştirilebilir, bekleniyor = değer yok. Değeri değiştirip kaydedince 'Üretim takibi' ya da 'BESS planı' iş akışı ops.json'u yeniden hesaplar. Sözleşme ve aviz alanlarını belge değişmeden değiştirmeyin.",
+  "contract": {
+    "contract_no": {
+      "value": "038/03 (05.03.2026)",
+      "status": "dogrulandi",
+      "source": "C 038/03",
+      "note": "Contract 038/03, Trade Energo Plus, imzalı PDF (MoldSign, 05.03 ve 22.04.2026)"
+    },
+    "buyer": {
+      "value": "Trade Energo Plus SRL",
+      "status": "dogrulandi",
+      "source": "C 038/03, p. 1",
+      "note": "Contract 038/03, s. 1"
+    },
+    "price_index": {
+      "value": "ropex",
+      "status": "dogrulandi",
+      "source": "C 038/03, Anexa 4 pct. 1",
+      "note": "Contract 038/03 Anexa 4 md. 1: Pf_i = PDAM_i − Spread; PDAM = OPCOM ROPEX_DAM_H (EUR/MWh)"
+    },
+    "spread_eur": {
+      "value": 15.0,
+      "unit": "EUR/MWh",
+      "status": "dogrulandi",
+      "source": "C 038/03, Anexa 4 pct. 1",
+      "note": "Contract 038/03 Anexa 4 md. 1: Spread = 15 EUR/MWh"
+    },
+    "price_period": {
+      "value": "01.01.2026–31.12.2026",
+      "status": "dogrulandi",
+      "source": "C 038/03, Anexa 4 pct. 1–2; pct. 11.1.6",
+      "note": "Contract 038/03 Anexa 4 md. 1; 2027 fiyatı için ek sözleşme gerekir (Anexa 4 md. 2, md. 11.1.6)"
+    },
+    "fx_rule": {
+      "value": "BNM kuru, ödeme günü",
+      "status": "dogrulandi",
+      "source": "C 038/03, Anexa 4 pct. 1",
+      "note": "Contract 038/03 Anexa 4 md. 1: ödeme MDL, BNM kuru, ödeme tarihinde"
+    },
+    "fx_used": {
+      "value": "bnm_current",
+      "status": "varsayim",
+      "source": "bess.json (BNM)",
+      "note": "Ödeme günü kuru bilinmediği için panel güncel BNM kurunu (bess.json) kullanır"
+    },
+    "quantity_basis": {
+      "value": "Bildirilen (notificat) ve teslim edilen miktar",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 4.1, 5.1.26; Anexa 4 pct. 3",
+      "note": "Contract 038/03 md. 4.1, 5.1.26, Anexa 4 md. 3"
+    },
+    "imbalance_party": {
+      "value": "Ecosolaris (PRE), OST'ye karşı mali sorumlu, BESS dahil",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 5.1.24–5.1.25",
+      "note": "Contract 038/03 md. 5.1.24, 5.1.25"
+    },
+    "imbalance_price": {
+      "value": "Moldelectrica DEZ (tek dengesizlik fiyatı)",
+      "status": "bekleniyor",
+      "source": "ANRE 853, art. 225/236/238; Moldelectrica DEZ",
+      "note": "Sözleşme fiyatı yazmıyor; Piyasa Kuralları (ANRE 853 md. 225/236/238). Panel operatif DEZ fiyatını kullanır, nihai uzlaştırma fiyatı doğrulanmadı Panel bu arada operatif DEZ fiyatını kullanır."
+    },
+    "schedule_monthly": {
+      "value": "Ayın 20'sine kadar gelecek ayın saatlik programı",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 5.1.3",
+      "note": "Contract 038/03 md. 5.1.3"
+    },
+    "schedule_weekly": {
+      "value": "Pazartesi ve çarşamba 08:00'e kadar düzeltilmiş program (alıcı + Moldelectrica)",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 5.1.4",
+      "note": "Contract 038/03 md. 5.1.4"
+    },
+    "schedule_change": {
+      "value": "D−1 08:00'e kadar alıcı onayıyla değişiklik",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 5.2.2",
+      "note": "Contract 038/03 md. 5.2.2"
+    },
+    "schedule_register": {
+      "value": "D−1 10:00 kayıt, 10:00–12:00 uzlaşma",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 5.1.5–5.1.6",
+      "note": "Contract 038/03 md. 5.1.5, 5.1.6"
+    },
+    "physical_notification": {
+      "value": "D−1 15:00 fiziksel bildirim (Responsabilitatea echilibrării)",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 5.1.7, 6.1.8",
+      "note": "Contract 038/03 md. 5.1.7, 6.1.8"
+    },
+    "pn_change": {
+      "value": "D−1 19:00'dan teslim saatinden 1 saat öncesine kadar, alıcı onayıyla",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 5.2.3, 6.2.4",
+      "note": "Contract 038/03 md. 5.2.3, 6.2.4"
+    },
+    "hour_mapping": {
+      "value": "Moldova saati 00–01 = CET 23–24",
+      "status": "dogrulandi",
+      "source": "C 038/03, Anexa 6",
+      "note": "Contract 038/03 Anexa 6 (bildirim tablosu)"
+    },
+    "invoice_rule": {
+      "value": "Ayın ilk 15 günü tutanak + fatura; ödeme 10 iş günü",
+      "status": "dogrulandi",
+      "source": "C 038/03, pct. 7.2–7.3",
+      "note": "Contract 038/03 md. 7.2, 7.3"
+    },
+    "grid_charging": {
+      "value": false,
+      "status": "dogrulandi",
+      "source": "C 038/03, def. BESS, pct. 5.1.27; Aviz _006",
+      "note": "Contract 038/03 tanım (BESS yalnızca CESRE üretimini depolar) ve md. 5.1.27; Aviz _006: şebekeden çekiş yalnızca iç ihtiyaç sınırında"
+    },
+    "imbalance_sharing": {
+      "value": null,
+      "status": "bekleniyor",
+      "source": "—",
+      "note": "Alıcının dengesizliği nasıl yansıttığı (fatura kalemi, tolerans) sözleşmede yok; alıcıdan teyit"
+    },
+    "final_invoice": {
+      "value": null,
+      "status": "bekleniyor",
+      "source": "data/invoices",
+      "note": "Henüz fatura/tutanak yok (data/invoices/)"
+    }
+  },
+  "connection": {
+    "injection_mw": {
+      "value": 3.96,
+      "unit": "MW",
+      "status": "dogrulandi",
+      "source": "Aviz G20502022070021_006 (03.12.2026); C 038/03, Anexa 2",
+      "note": "Aviz de racordare G20502022070021_006 (03.12.2026, geçerlilik 20.03.2027): 3960 kW, rüzgâr + batarya; Contract 038/03 Anexa 2: 3960 kW"
+    },
+    "withdrawal_mw": {
+      "value": 0.0,
+      "unit": "MW",
+      "status": "dogrulandi",
+      "source": "Aviz _006",
+      "note": "Aviz _006: çekiş yalnızca santralin iç ihtiyacı sınırında; şarj için şebekeden çekiş yok"
+    },
+    "tolerance_pct": {
+      "value": 1.0,
+      "unit": "%",
+      "status": "dogrulandi",
+      "source": "Aviz _006, pct. 1.11",
+      "note": "Aviz _006 md. 1.11: kısa süreli sapma onaylı gücün %1'ini geçemez"
+    },
+    "storage_mwh_aviz": {
+      "value": 5.01,
+      "unit": "MWh",
+      "status": "dogrulandi",
+      "source": "Aviz _006",
+      "note": "Aviz _006: depolama kapasitesi 5,01 MWh"
+    },
+    "voltage_kv": {
+      "value": 35,
+      "unit": "kV",
+      "status": "dogrulandi",
+      "source": "Aviz _006",
+      "note": "Aviz _006: LEA-35 kV Hîncești–Bardar, Pilon 93–97"
+    }
+  },
+  "bess": {
+    "e_mwh": {
+      "value": 5.016,
+      "unit": "MWh",
+      "status": "dogrulandi",
+      "source": "CRRC Technical Proposal V4.1 (12.06.2025)",
+      "note": "CRRC teknik teklifi V4.1 (12.06.2025): konteyner 5015,96 kWh, 12P416S LFP"
+    },
+    "usable": {
+      "value": 0.9,
+      "unit": "pay",
+      "status": "varsayim",
+      "source": "—",
+      "note": "CRRC SOC çalışma aralığı gelmedi; %90 (≈ SOC %5–95) varsayım"
+    },
+    "soc_min_pct": {
+      "value": 5,
+      "unit": "%",
+      "status": "varsayim",
+      "source": "—",
+      "note": "CRRC BMS sınırı bekleniyor"
+    },
+    "soc_max_pct": {
+      "value": 95,
+      "unit": "%",
+      "status": "varsayim",
+      "source": "—",
+      "note": "CRRC BMS sınırı bekleniyor"
+    },
+    "pcs_mw": {
+      "value": 2.1,
+      "unit": "MW",
+      "status": "varsayim",
+      "source": "Karar 25.11.2026; CRRC TP V4.1 (PCS 1250 kW)",
+      "note": "Kullanıcı kararı 25.11.2026 (planda 2,1 MW). CRRC teklifinde PCS 1250 kW birim (2 ya da 4 adet); sahadaki PCS sayısı ve sınırı CRRC'den bekleniyor"
+    },
+    "rte": {
+      "value": 0.88,
+      "unit": "pay",
+      "status": "varsayim",
+      "source": "— (CRRC TP: PCS max 98,5%)",
+      "note": "Gidiş-dönüş verimi; CRRC teklifinde yalnızca PCS en yüksek verimi %98,5. Garanti RTE bekleniyor"
+    },
+    "aux_kw": {
+      "value": 40,
+      "unit": "kW",
+      "status": "varsayim",
+      "source": "CRRC TP V4.1 (40 kW)",
+      "note": "CRRC teklifi: konteyner yardımcı gücü 40 kW (tavan değer; ortalama tüketim ölçülmedi)"
+    },
+    "wear_eur_mwh": {
+      "value": 15,
+      "unit": "EUR/deşarj MWh",
+      "status": "varsayim",
+      "source": "—",
+      "note": "CRRC garanti çevrim sayısı ve bedel gelmedi; bess_econ senaryolarının (0/15/30/45) ortası"
+    },
+    "max_cycles_day": {
+      "value": 2,
+      "unit": "çevrim/gün",
+      "status": "varsayim",
+      "source": "CRRC TP V4.1 (2 cycles/day)",
+      "note": "CRRC teklifinde çalışma koşulu 2 çevrim/gün (başka proje için); Pojăreni garantisi bekleniyor"
+    },
+    "plan_cycles_day": {
+      "value": 1,
+      "unit": "çevrim/gün",
+      "status": "varsayim",
+      "source": "bess.py",
+      "note": "Panelin günlük plan kuralı (bess.py)"
+    },
+    "imb_reserve_mwh": {
+      "value": 0.9,
+      "unit": "MWh",
+      "status": "varsayim",
+      "source": "—",
+      "note": "Dengesizlik azaltımı senaryosunda alt ve üst doluluk payı (kullanılabilir kapasitenin %20'si); değiştirilebilir"
+    },
+    "plan_price": {
+      "value": "estimate",
+      "status": "varsayim",
+      "source": "C 038/03, pct. 5.1.5–5.1.6",
+      "note": "ROPEX ≈14:00 Moldova'da açıklanır; program 10:00–12:00'de uzlaşılır (md. 5.1.5–5.1.6). Plan son 7 günün ROPEX ortalamasıyla yapılır ('perfect' = fiyat bilinerek, üst sınır)"
+    }
+  },
+  "ems_points": {
+    "status": "bekleniyor",
+    "source": "CRRC",
+    "points": [
+      "SOC (%)",
+      "SOH (%)",
+      "Aktif güç PCS (kW, + deşarj / − şarj)",
+      "Kullanılabilir şarj/deşarj gücü (kW)",
+      "Şarj/deşarj enerji sayacı (kWh)",
+      "Alarm/arıza kodu",
+      "PCS durum",
+      "Yardımcı tüketim (kW)",
+      "Hücre sıcaklığı en yüksek/en düşük (°C)"
+    ],
+    "note": "CRRC'nin onayladığı salt okunur veri noktası listesi (Modbus/IEC 104 adresleri) bekleniyor; aşağıdakiler talep edilecek öneri listesidir"
+  }
+}
