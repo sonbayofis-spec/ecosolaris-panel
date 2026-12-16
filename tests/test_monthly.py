@@ -62,6 +62,20 @@ class Monthly(unittest.TestCase):
         for lang in M.T:
             self.assertIn("1", M.message(S, lang))
 
+    def test_2027_assumption_and_year_change(self):
+        """1.1.2027: Aralık 2026 özeti zamanında; 2027 ayları aynı formülle hesaplanır, mesajda varsayım notu olur."""
+        self.assertEqual(M.prev_month(datetime(2027, 1, 1, 9, 5, tzinfo=TZ)), "2026-12")
+        mk(self.d, "2027-01-01", [1000.0] * 24, price=[2000.0] * 24)
+        json.dump({"days": {"2027-01-01": [100.0] * 24}}, open(os.path.join(self.d, "ropex.json"), "w"))
+        S = M.compute("2027-01", 2.5, root=self.d)
+        self.assertEqual(S["ropex_lei"], round(24 * 0.92 * (100 - 15) * 20))
+        for lang in M.T:
+            self.assertIn(M.T[lang]["note27"], M.message(S, lang))
+        mk(self.d, "2026-12-31", [1000.0] * 24)
+        S = M.compute("2026-12", 2.5, root=self.d)
+        for lang in M.T:
+            self.assertNotIn(M.T[lang]["note27"], M.message(S, lang))
+
     def test_xlsx_all_languages(self):
         mk(self.d, "2026-11-01", [800.0] * 24, price=[2000.0] * 24)
         S = self.run_month()
