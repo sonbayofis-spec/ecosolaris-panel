@@ -1180,7 +1180,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     // BESS planının dayandığı tahmin canlı tahminden çok saptıysa
     if(bd&&D&&DAYS){var dl2=dayByDate(tm);if(dl2&&dl2.idx.length===bd.wind.length){var le=energy("e",dl2.idx[0],dl2.idx[dl2.idx.length-1]+1),pe=sum(bd.wind),dp=pe>0?(le-pe)/pe*100:0;
       if(Math.abs(dp)>=15){var fj=(bd.forecast_issued||"").split("T"),fp=fj[0]?parseT(fj[0]+"T00:00"):null;alerts.push(["w",t("ops_a_plan",{f:fp?fp.d+" "+L().mon[fp.mo]+" "+(fj[1]||""):"?",e:fmt(pe,1),l:fmt(le,1),p:fmt(Math.abs(dp),0),d:t(dp>0?"ops_more":"ops_less")})])}}}
-    // ilk ticari teslimata hazırlık
+    // geciken veri kaynakları (Veri durumu bölümüne bağlantı)
     if(SRC){var nw=wallNow(),lt=SRC.filter(function(x){return srcMode(x,nw)==="gecikti"}).map(function(x){return t("src_"+x.code)});if(lt.length)alerts.push(["w",t("ops_a_src",{l:esc(lt.join(", "))})])}
     alerts.push(["",t("ops_a_site")]);
     $("ops-al").innerHTML=alerts.length?alerts.map(function(a){return li(a[0],a[1])}).join(""):li("",t("ops_none"));
