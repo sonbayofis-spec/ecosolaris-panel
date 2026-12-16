@@ -33,10 +33,17 @@
       "note": "Contract 038/03 Anexa 4 md. 1; 2027 fiyatı için ek sözleşme gerekir (Anexa 4 md. 2, md. 11.1.6)"
     },
     "price_2027": {
-      "value": "ROPEX − 15 EUR/MWh (aynı formül)",
+      "value": "opem",
       "status": "varsayim",
-      "source": "Kullanıcı kararı 16.12.2026",
-      "note": "Ek sözleşme bekleniyor; panel 2027'de 038/03 formülünün sürdüğünü varsayar (margin.CONTRACT_END, index.html CT_END)"
+      "source": "Alıcı sözlü bilgi, 16.12.2026",
+      "note": "Alıcı 2027'de fiyatın büyük olasılıkla OPEM'e (Moldova PZU) bağlanacağını söyledi; formül ve indirim ek sözleşmeyle kesinleşecek. ROPEX karşılaştırma olarak kalır (margin.CONTRACT_END, index.html CT_END)"
+    },
+    "spread_2027_eur": {
+      "value": 15.0,
+      "unit": "EUR/MWh",
+      "status": "varsayim",
+      "source": "Kullanıcı kararı 16.12.2026 (038/03 ile aynı)",
+      "note": "2027 indirimi: OPEM − bu değer. Ek sözleşme gelince güncelle"
     },
     "fx_rule": {
       "value": "BNM kuru, ödeme günü",

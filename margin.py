@@ -5,8 +5,9 @@ import json, os
 SPREAD_EUR = 15.0        # EUR/MWh
 EUR_MDL_FALLBACK = 20.0  # BNM kuru okunamazsa
 # Sözleşme 038/03 fiyatı (ROPEX_DAM_H − 15 EUR/MWh, BNM kuru) yalnızca 2026 için imzalı (Anexa 4 md. 1–2).
-# Kullanıcı kararı 16.12.2026: ek sözleşme gelene kadar 2027'de aynı formül varsayılır; bu tarihten sonraki
-# günler "varsayım" olarak işaretlenir (panelde CT_END, aylık özette not). Ek sözleşme gelince burayı güncelle.
+# Kullanıcı kararı 16.12.2026: alıcı 2027'de fiyatın büyük olasılıkla OPEM'e bağlanacağını söyledi; ek sözleşme
+# gelene kadar bu tarihten sonraki günlerde sözleşme fiyatı OPEM − SPREAD_EUR varsayılır, ROPEX karşılaştırmadır
+# (panelde CT_END, ops_config.json price_2027 / spread_2027_eur, aylık özet ve Telegram'da not). Ek sözleşme gelince güncelle.
 CONTRACT_END = "2026-12-31"
 
 

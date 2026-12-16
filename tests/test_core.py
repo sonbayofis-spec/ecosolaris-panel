@@ -362,6 +362,20 @@ class TelegramText(unittest.TestCase):
             self.assertIn("P10", tr.caption({**self.s, **extras}, self.now, lang))
             self.assertNotIn("P10", tr.caption(dict(self.s), self.now, lang))
 
+    def test_2027_opem_line_is_marked_assumption(self):
+        """2027'de (margin.CONTRACT_END sonrası) OPEM satırı varsayım notunu taşır, ROPEX karşılaştırmadır; 2026'da değişmez."""
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        extras = {"opem_lei": 7900.0, "opem_avg": 4.2, "ropex_lei": 9000.0, "ropex_avg": 4.8}
+        later = datetime(2027, 1, 5, 12, 0, tzinfo=ZoneInfo("Europe/Chisinau"))
+        for lang in ("tr", "en", "ro"):
+            m26 = tr.message({**self.s, **extras}, self.now, lang)
+            m27 = tr.message({**self.s, **extras}, later, lang)
+            c27 = tr.caption({**self.s, **extras}, later, lang)
+            self.assertNotIn("2027", m26)
+            self.assertIn("OPEM − 15 EUR", m27)
+            self.assertIn("OPEM − 15 EUR", c27)
+
     def test_card_data_has_optional_lines_only_with_extras(self):
         extras = {"p10": 8.0, "p50": 11.0, "p90": 15.0, "opem_lei": 7900.0, "opem_avg": 4.2}
         self.assertEqual(tr.card_data(dict(self.s), self.now, "tr", 2.5)["t1_s2"], "")

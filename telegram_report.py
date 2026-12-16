@@ -21,7 +21,7 @@ import json, math, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from margin import SPREAD_EUR, eur_mdl, spread_mdl
+from margin import SPREAD_EUR, eur_mdl, price_assumed, spread_mdl
 import mdtime
 
 URL = ("https://api.open-meteo.com/v1/forecast?latitude=46.8932&longitude=28.6946"
@@ -64,7 +64,7 @@ L = {
            "expected": "beklenen üretim", "conf": "Tahmin güvenilirliği", "levels": ["Yüksek", "Orta", "Düşük"],
            "times": "{m} ortalamasının {x} katı", "pct": "{m} ortalamasına göre %{p}", "lo": "{m} ayı normal üretiminden %{d} az", "hi": "{m} ayı normal üretiminden %{d} fazla", "eq": "{m} ayı normal üretimi düzeyinde", "gross": "brüt satış",
            "stop": "{n} saat rüzgâr yetersiz, üretim yok", "link": "Paneli aç",
-           "pr": "hava belirsizliği (P10–P90): {lo}–{hi} MWh · ortanca {mid}", "opem": "OPEM − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "ropex": "ROPEX − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "dec": ","},
+           "pr": "hava belirsizliği (P10–P90): {lo}–{hi} MWh · ortanca {mid}", "opem": "OPEM − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "ropex": "ROPEX − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "opem27": "OPEM − trader payıyla: {lei} lei (ort. {p} lei/kWh, 2027 varsayım: OPEM − 15 EUR, ek sözleşme bekleniyor)", "ropex27": "ROPEX − trader payıyla: {lei} lei (ort. {p} lei/kWh, karşılaştırma)", "dec": ","},
     "en": {"mon": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
            "month": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
            "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -73,7 +73,7 @@ L = {
            "expected": "expected output", "conf": "Forecast confidence", "levels": ["High", "Medium", "Low"],
            "times": "{x}× a normal {m} day", "pct": "{p}% of a normal {m} day", "lo": "{d}% below normal {m} output", "hi": "{d}% above normal {m} output", "eq": "in line with normal {m} output", "gross": "gross sales",
            "stop": "{n} h too calm to produce", "link": "Open panel",
-           "pr": "weather uncertainty (P10–P90): {lo}–{hi} MWh · median {mid}", "opem": "At OPEM day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "ropex": "At ROPEX day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "dec": "."},
+           "pr": "weather uncertainty (P10–P90): {lo}–{hi} MWh · median {mid}", "opem": "At OPEM day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "ropex": "At ROPEX day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "opem27": "At OPEM day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, 2027 assumption: OPEM − 15 EUR, contract addendum pending)", "ropex27": "At ROPEX day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, comparison)", "dec": "."},
     "ro": {"mon": ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"],
            "month": ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
            "days": ["Lun", "Mar", "Mie", "Joi", "Vin", "Sâm", "Dum"],
@@ -82,7 +82,7 @@ L = {
            "expected": "producție estimată", "conf": "Încredere în prognoză", "levels": ["ridicată", "medie", "scăzută"],
            "times": "de {x} ori o zi normală de {m}", "pct": "{p}% dintr-o zi normală de {m}", "lo": "cu {d}% sub producția normală din {m}", "hi": "cu {d}% peste producția normală din {m}", "eq": "la nivelul producției normale din {m}", "gross": "vânzări brute",
            "stop": "{n} ore fără vânt suficient", "link": "Deschide panoul",
-           "pr": "incertitudine meteo (P10–P90): {lo}–{hi} MWh · mediană {mid}", "opem": "La prețurile OPEM pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "ropex": "La prețurile ROPEX pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "dec": ","},
+           "pr": "incertitudine meteo (P10–P90): {lo}–{hi} MWh · mediană {mid}", "opem": "La prețurile OPEM pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "ropex": "La prețurile ROPEX pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "opem27": "La prețurile OPEM pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, ipoteză 2027: OPEM − 15 EUR, act adițional în așteptare)", "ropex27": "La prețurile ROPEX pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, comparație)", "dec": ","},
 }
 
 A = {
@@ -523,9 +523,9 @@ def message(s, now, lang):
         out.append(f"⏸ {x['stop'].format(n=s['stop'])}")
     out += ["", x['proj'].format(d=f"{x['dfull'][now.weekday()]} ({now.day} {x['mon'][now.month - 1]})", lei=r100(s['td_lei']), lo=r100(s['td_llo']), hi=r100(s['td_lhi']), e=f(s['td_e']))]
     if "opem_lei" in s and s.get("opem_avg"):
-        out.append("💱 " + x["opem"].format(lei=r100(s["opem_lei"]), p=f(s["opem_avg"], 2)))
+        out.append("💱 " + x["opem27" if price_assumed(now.date().isoformat()) else "opem"].format(lei=r100(s["opem_lei"]), p=f(s["opem_avg"], 2)))
     if "ropex_lei" in s and s.get("ropex_avg"):
-        out.append("💱 " + x["ropex"].format(lei=r100(s["ropex_lei"]), p=f(s["ropex_avg"], 2)))
+        out.append("💱 " + x["ropex27" if price_assumed(now.date().isoformat()) else "ropex"].format(lei=r100(s["ropex_lei"]), p=f(s["ropex_avg"], 2)))
     if s.get("stale"):
         out += ["", STALE[lang].format(t=f"{s['stale']:%H:%M}")]
     out += ["", f'<a href="{PANEL}{hash_}">{x["link"]} →</a>']
@@ -629,9 +629,9 @@ def caption(s, now, lang):
         lines.append("📊 " + x["pr"].format(lo=f(s["p10"]), hi=f(s["p90"]), mid=f(s["p50"])))
     lines.append(x['proj'].format(d=f"{x['dfull'][now.weekday()]}", lei=r100(s['td_lei']), lo=r100(s['td_llo']), hi=r100(s['td_lhi']), e=f(s['td_e'])))
     if "opem_lei" in s and s.get("opem_avg"):
-        lines.append("💱 " + x["opem"].format(lei=r100(s["opem_lei"]), p=f(s["opem_avg"], 2)))
+        lines.append("💱 " + x["opem27" if price_assumed(now.date().isoformat()) else "opem"].format(lei=r100(s["opem_lei"]), p=f(s["opem_avg"], 2)))
     if "ropex_lei" in s and s.get("ropex_avg"):
-        lines.append("💱 " + x["ropex"].format(lei=r100(s["ropex_lei"]), p=f(s["ropex_avg"], 2)))
+        lines.append("💱 " + x["ropex27" if price_assumed(now.date().isoformat()) else "ropex"].format(lei=r100(s["ropex_lei"]), p=f(s["ropex_avg"], 2)))
     if s.get("stale"):
         lines.append(STALE[lang if lang in STALE else "tr"].format(t=f"{s['stale']:%H:%M}"))
     lines.append(f'<a href="{PANEL}{hash_}">{x["link"]} →</a>')
