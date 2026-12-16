@@ -32,6 +32,12 @@
       "source": "C 038/03, Anexa 4 pct. 1–2; pct. 11.1.6",
       "note": "Contract 038/03 Anexa 4 md. 1; 2027 fiyatı için ek sözleşme gerekir (Anexa 4 md. 2, md. 11.1.6)"
     },
+    "price_2027": {
+      "value": "ROPEX − 15 EUR/MWh (aynı formül)",
+      "status": "varsayim",
+      "source": "Kullanıcı kararı 16.12.2026",
+      "note": "Ek sözleşme bekleniyor; panel 2027'de 038/03 formülünün sürdüğünü varsayar (margin.CONTRACT_END, index.html CT_END)"
+    },
     "fx_rule": {
       "value": "BNM kuru, ödeme günü",
       "status": "dogrulandi",

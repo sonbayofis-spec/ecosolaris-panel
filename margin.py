@@ -4,6 +4,10 @@ import json, os
 
 SPREAD_EUR = 15.0        # EUR/MWh
 EUR_MDL_FALLBACK = 20.0  # BNM kuru okunamazsa
+# Sözleşme 038/03 fiyatı (ROPEX_DAM_H − 15 EUR/MWh, BNM kuru) yalnızca 2026 için imzalı (Anexa 4 md. 1–2).
+# Kullanıcı kararı 16.12.2026: ek sözleşme gelene kadar 2027'de aynı formül varsayılır; bu tarihten sonraki
+# günler "varsayım" olarak işaretlenir (panelde CT_END, aylık özette not). Ek sözleşme gelince burayı güncelle.
+CONTRACT_END = "2026-12-31"
 
 
 def eur_mdl(root=None):
@@ -20,3 +24,8 @@ def eur_mdl(root=None):
 def spread_mdl(root=None):
     """Trader payı, MDL/MWh."""
     return SPREAD_EUR * eur_mdl(root)
+
+
+def price_assumed(day_or_month):
+    """Gün ("YYYY-MM-DD") ya da ay ("YYYY-MM") imzalı fiyat döneminden sonraysa True: formül aynı, dayanak varsayım."""
+    return str(day_or_month)[:10] > CONTRACT_END[:len(str(day_or_month)[:10])]

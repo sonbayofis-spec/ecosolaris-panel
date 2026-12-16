@@ -44,7 +44,8 @@ T = {
   man="Sabit fiyatla ({p} lei/kWh): {v} lei", diff="ROPEX − OPEM: {v} lei",
   best="En rüzgârlı gün: {d} · {v} MWh", worst="En sakin gün: {d} · {v} MWh",
   down="Duruş/bakım: {e} kayıt, {h} saat, kaçan üretim ≈ {v} MWh", nodown="Duruş/bakım kaydı yok.",
-  note="ROPEX'in alıcının fiilen kullandığı endeks olduğu henüz doğrulanmadı.", link="Panel", xlsx="Ayrıntılı tablo ekte (Excel).",
+  note="ROPEX'in alıcının fiilen kullandığı endeks olduğu henüz doğrulanmadı.",
+  note27="Fiyat varsayım: 038/03 formülü (ROPEX − 15 EUR/MWh) sürüyor kabul edildi, ek sözleşme bekleniyor.", link="Panel", xlsx="Ayrıntılı tablo ekte (Excel).",
   sheet="Özet", sheet2="Günlük", s_title="Ecosolaris Pojăreni · {m} aylık özeti", s_made="Hazırlanma: {d}",
   k=["Kalem", "Değer", "Açıklama"], r_prod="Üretim (MWh)", r_p50="Uzun dönem normali P50 (MWh, kayıtlı günlere oranlı)",
   r_p90="Kötü ay P90 (MWh, oranlı)", r_vs="Normale göre", r_days="Kayıtlı gün", r_act="Sayaç ölçümlü gün", r_opem="OPEM net gelir (lei)",
@@ -71,7 +72,8 @@ T = {
   man="At the fixed price ({p} lei/kWh): {v} lei", diff="ROPEX − OPEM: {v} lei",
   best="Windiest day: {d} · {v} MWh", worst="Calmest day: {d} · {v} MWh",
   down="Downtime/maintenance: {e} entries, {h} hours, output missed ≈ {v} MWh", nodown="No downtime recorded.",
-  note="ROPEX has not yet been confirmed as the index the buyer actually uses.", link="Panel", xlsx="Detailed table attached (Excel).",
+  note="ROPEX has not yet been confirmed as the index the buyer actually uses.",
+  note27="Price is an assumption: the 038/03 formula (ROPEX − 15 EUR/MWh) is assumed to continue; contract addendum pending.", link="Panel", xlsx="Detailed table attached (Excel).",
   sheet="Summary", sheet2="Daily", s_title="Ecosolaris Pojăreni · {m} monthly summary", s_made="Prepared: {d}",
   k=["Item", "Value", "Note"], r_prod="Output (MWh)", r_p50="Long-term normal P50 (MWh, scaled to recorded days)",
   r_p90="Poor month P90 (MWh, scaled)", r_vs="Versus normal", r_days="Recorded days", r_act="Metered days", r_opem="OPEM net income (lei)",
@@ -98,7 +100,8 @@ T = {
   man="La prețul fix ({p} lei/kWh): {v} lei", diff="ROPEX − OPEM: {v} lei",
   best="Cea mai vântoasă zi: {d} · {v} MWh", worst="Cea mai calmă zi: {d} · {v} MWh",
   down="Opriri/mentenanță: {e} înregistrări, {h} ore, producție pierdută ≈ {v} MWh", nodown="Nicio oprire înregistrată.",
-  note="Nu s-a confirmat încă faptul că ROPEX este indicele folosit efectiv de cumpărător.", link="Panou", xlsx="Tabelul detaliat este atașat (Excel).",
+  note="Nu s-a confirmat încă faptul că ROPEX este indicele folosit efectiv de cumpărător.",
+  note27="Preț ipotetic: se presupune că formula 038/03 (ROPEX − 15 EUR/MWh) continuă; act adițional în așteptare.", link="Panou", xlsx="Tabelul detaliat este atașat (Excel).",
   sheet="Rezumat", sheet2="Zilnic", s_title="Ecosolaris Pojăreni · rezumatul lunii {m}", s_made="Întocmit: {d}",
   k=["Element", "Valoare", "Notă"], r_prod="Producție (MWh)", r_p50="Normala P50 (MWh, raportată la zilele înregistrate)",
   r_p90="Lună slabă P90 (MWh, raportat)", r_vs="Față de normală", r_days="Zile înregistrate", r_act="Zile cu contor", r_opem="Venit net OPEM (lei)",
@@ -294,7 +297,9 @@ def message(S, lang):
               "🍃 " + x["worst"].format(d=dname(S["worst"]["date"], lang), v=f(S["worst"]["mwh"], 1))]
     dt = S["downtime"]
     L.append("🔧 " + (x["down"].format(e=dt["events"], h=f(dt["hours"], 1), v=f(dt["lost_mwh"], 1)) if dt["events"] else x["nodown"]))
-    L += ["", "<i>" + x["note"] + "</i>", x["xlsx"], f'<a href="{PANEL}">{x["link"]} →</a>']
+    from margin import price_assumed
+    L += ["", "<i>" + x["note"] + "</i>"] + (["<i>" + x["note27"] + "</i>"] if price_assumed(S["month"]) else [])
+    L += [x["xlsx"], f'<a href="{PANEL}">{x["link"]} →</a>']
     return "\n".join(L)
 
 

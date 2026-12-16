@@ -8,6 +8,7 @@ Canlı: https://sonbayofis-spec.github.io/ecosolaris-panel/ · Depo: github.com/
 - **Onaysız yayınlama.** Değişikliği önce yan taraftaki fark penceresinde göster; kullanıcı "yayınla/push et" demeden push etme.
 - **Satış fiyatı manuel girişte kalır** (varsayılan 2,50 lei/kWh, tarayıcıda `eco_price2`). Otomatik OPEM fiyatına çevirme.
 - **Trader payı** (kullanıcı kararı 25.11.2026): OPEM fiyatından MWh başına 15 EUR düşülür (sözleşme Ek 4), yalnızca BESS'e değil **tüm OPEM referans gelirlerine** (panel referans satırı, Arşiv, Telegram). Tek kaynak `margin.py` (`SPREAD_EUR`, kur `bess.json`'dan); panelde kutu `bess-spread` (tarayıcıda `eco_spread`, varsayılan 15) bunu geçersiz kılar. Geçmiş günlere de güncel kurla uygulanır. Elle girilen satış fiyatı ve dengesizlik referansı (`ref_cost`) bundan etkilenmez.
+- **2027 fiyatı** (kullanıcı kararı 16.12.2026): 038/03 fiyatı (ROPEX_DAM_H − 15 EUR/MWh, BNM kuru) yalnızca 2026 için imzalı; ek sözleşme gelene kadar 2027'de **aynı formül** varsayılır. Sınır tek yerde: `margin.CONTRACT_END` (Python, `price_assumed`) ve `index.html` `CT_END`; sonrasındaki günlerde ROPEX referans satırı ve Operasyon sözleşme geliri kartı "2027 varsayım: ek sözleşme bekleniyor" der, aylık özete `note27` satırı eklenir, `ops_config.json` `price_2027` (`varsayim`). Hesap değişmez. Ek sözleşme gelince üç yeri ve `ops_config.json`'u güncelle.
 - Tasarımı bozma; kullanıcı arayüzden memnun, öncelik **verilerin doğruluğu**.
 
 ## Yapı
