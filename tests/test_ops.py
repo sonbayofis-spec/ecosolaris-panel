@@ -122,3 +122,24 @@ class TestAcceptanceFlow(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestContractPrice2027(unittest.TestCase):
+    """2026: ROPEX − trader payı (038/03). 2027 (CONTRACT_END sonrası, varsayım): OPEM − spread_2027_eur."""
+
+    def test_index_switch(self):
+        from unittest import mock
+        op, rx, rate = [2000.0] * 24, [100.0] * 24, 20.0
+        with mock.patch.object(ops, "opem", return_value=op), mock.patch.object(ops.ropex, "local_day", return_value=rx):
+            cp26, r26 = ops.contract_price("2026-12-31", rate, 15.0)
+            cp27, r27 = ops.contract_price("2027-01-01", rate, 15.0)
+        self.assertEqual(ops.contract_index("2026-12-31"), "ropex")
+        self.assertEqual(ops.contract_index("2027-01-01"), "opem")
+        self.assertAlmostEqual(cp26[0], (100 - 15) * rate)
+        self.assertAlmostEqual(cp27[0], 2000 - ops.AFTER["spread"] * rate)
+        self.assertEqual(r27, rx)   # ROPEX karşılaştırma için yine döner
+
+    def test_config_has_single_2027_spread(self):
+        cfg = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ops_config.json"), encoding="utf-8"))
+        self.assertEqual(cfg["contract"]["price_2027"]["value"], "opem")
+        self.assertEqual(cfg["contract"]["spread_2027_eur"]["value"], 15.0)
