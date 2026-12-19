@@ -467,7 +467,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       s_title:"Güçlü saatler",s_yes:"ECMWF'te {n} saat 10 m/s üzerinde.{o}",s_no:"ECMWF'te 10 m/s üzerine çıkan saat yok.{o}",s_oth:" ICON {i}, GFS {g} saat.",
       q_title:"Durgun saatler",q_yes:"{n} saat üretim yok (rüzgâr 3,5 m/s altında). Bakım için uygun pencere: {w}.",q_no:"Her saat üretim var; en düşük {h} ({e} MWh).",run:"{d} {a}–{b} ({n} saat)",
       today:"bugün",range:"aralık",klei:"bin lei",
-      wk_e:"7 gün toplam <b>{e} MWh</b>",wk_m:"model toplamları <b>{lo}–{hi}</b>",wk_lei:"brüt satış <b>{lei} lei</b> ({lo}–{hi})",wk_p:"normale göre <b>%{p}</b>",
+      wk_e:"7 gün toplam <b>{e} MWh</b>",wk_en:"{n} gün toplam <b>{e} MWh</b>",wk_m:"model toplamları <b>{lo}–{hi}</b>",wk_lei:"brüt satış <b>{lei} lei</b> ({lo}–{hi})",wk_p:"normale göre <b>%{p}</b>",
       t_title:"Saat saat · {d}",r_title:"Rüzgâr yönü · {d}",r_note:"Baskın yön <b>{d}</b>, {n} saat (8 yön). Koyu dilim daha çok enerji demek.",
       power_axis:"Güç (kW) · 0–2000",tabs:["24 saat","48 saat","7 gün"],
       c_title:"Rüzgârın önümüzdeki seyri",c_desc:"Üstte 105 m rüzgâr hızı, altta türbinin vereceği güç. Grafiğe dokunarak saat seçin.",
@@ -497,7 +497,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       s_title:"Strong hours",s_yes:"ECMWF: {n} hours above 10 m/s.{o}",s_no:"No ECMWF hours above 10 m/s.{o}",s_oth:" ICON {i}, GFS {g} h.",
       q_title:"Calm hours",q_yes:"{n} hours without output (wind below 3.5 m/s). Best maintenance window: {w}.",q_no:"Output every hour; lowest {h} ({e} MWh).",run:"{d} {a}–{b} ({n} h)",
       today:"today",range:"range",klei:"k lei",
-      wk_e:"7-day total <b>{e} MWh</b>",wk_m:"model totals <b>{lo}–{hi}</b>",wk_lei:"gross sales <b>{lei} lei</b> ({lo}–{hi})",wk_p:"<b>{p}%</b> of normal",
+      wk_e:"7-day total <b>{e} MWh</b>",wk_en:"{n}-day total <b>{e} MWh</b>",wk_m:"model totals <b>{lo}–{hi}</b>",wk_lei:"gross sales <b>{lei} lei</b> ({lo}–{hi})",wk_p:"<b>{p}%</b> of normal",
       t_title:"Hour by hour · {d}",r_title:"Wind direction · {d}",r_note:"Prevailing direction <b>{d}</b>, {n} hours (8 sectors). Darker slice means more energy.",
       power_axis:"Power (kW) · 0–2000",tabs:["24 h","48 h","7 days"],
       c_title:"Wind outlook",c_desc:"Top: wind speed at 105 m. Bottom: turbine power. Tap the chart to pick an hour.",
@@ -527,7 +527,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       s_title:"Ore cu vânt puternic",s_yes:"ECMWF: {n} ore peste 10 m/s.{o}",s_no:"Nicio oră ECMWF peste 10 m/s.{o}",s_oth:" ICON {i}, GFS {g} ore.",
       q_title:"Ore fără vânt",q_yes:"{n} ore fără producție (vânt sub 3,5 m/s). Fereastră potrivită pentru mentenanță: {w}.",q_no:"Producție în fiecare oră; minim {h} ({e} MWh).",run:"{d} {a}–{b} ({n} ore)",
       today:"azi",range:"interval",klei:"mii lei",
-      wk_e:"Total 7 zile <b>{e} MWh</b>",wk_m:"totaluri modele <b>{lo}–{hi}</b>",wk_lei:"vânzări brute <b>{lei} lei</b> ({lo}–{hi})",wk_p:"<b>{p}%</b> față de normal",
+      wk_e:"Total 7 zile <b>{e} MWh</b>",wk_en:"Total {n} zile <b>{e} MWh</b>",wk_m:"totaluri modele <b>{lo}–{hi}</b>",wk_lei:"vânzări brute <b>{lei} lei</b> ({lo}–{hi})",wk_p:"<b>{p}%</b> față de normal",
       t_title:"Oră cu oră · {d}",r_title:"Direcția vântului · {d}",r_note:"Direcția dominantă <b>{d}</b>, {n} ore (8 sectoare). Felia mai închisă înseamnă mai multă energie.",
       power_axis:"Putere (kW) · 0–2000",tabs:["24 h","48 h","7 zile"],
       c_title:"Evoluția vântului",c_desc:"Sus: viteza vântului la 105 m. Jos: puterea turbinei. Atingeți graficul pentru a alege o oră.",
@@ -812,7 +812,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     $("days").innerHTML=h;
     if(DAYS.length){var wr=erange(DAYS[0].idx[0],DAYS[DAYS.length-1].idx[DAYS[DAYS.length-1].idx.length-1]+1);lo=wr.min;hi=wr.max}
     var pct=totN>0?tot/totN*100:0;
-    $("week").innerHTML='<span>'+t("wk_e",{e:fmt(tot,1)})+'</span><span>'+t("wk_m",{lo:fmt(lo,1),hi:fmt(hi,1)})+'</span><span>'+t("wk_sc",{lo:fmt(sl,1),hi:fmt(sh,1)})+'</span>'+weekPr()+(SHOWLEI?'<span>'+t("wk_lei",{lei:fmt(lei(tot),0),lo:fmt(lei(lo),0),hi:fmt(lei(hi),0)})+'</span>':'')+'<span>'+t("wk_p",{p:fmt(pct,0)})+'</span>';
+    $("week").innerHTML='<span>'+t(DAYS.length<7?"wk_en":"wk_e",{e:fmt(tot,1),n:DAYS.length})+'</span><span>'+t("wk_m",{lo:fmt(lo,1),hi:fmt(hi,1)})+'</span><span>'+t("wk_sc",{lo:fmt(sl,1),hi:fmt(sh,1)})+'</span>'+weekPr()+(SHOWLEI?'<span>'+t("wk_lei",{lei:fmt(lei(tot),0),lo:fmt(lei(lo),0),hi:fmt(lei(hi),0)})+'</span>':'')+'<span>'+t("wk_p",{p:fmt(pct,0)})+'</span>';
     Array.prototype.forEach.call($("days").querySelectorAll("button"),function(b){
       b.addEventListener("click",function(){dayIdx=+b.getAttribute("data-d");var d=DAYS[dayIdx];sel=(NOW>=d.idx[0]&&NOW<=d.idx[d.idx.length-1])?NOW:d.idx[Math.min(12,d.idx.length-1)];renderSel();table();rose()});
     });
@@ -972,7 +972,9 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     var pc=function(v,d,sign){if(v==null||!isFinite(v))return "–";var x=(sign?(v>0?"+":v<0?"−":""):"")+fmt(Math.abs(v),d);return LANG==="tr"?"%"+x:x+"%"};
     // Bugün ve yarın: kayıtlı tahmin yerine panelin canlı ECMWF projeksiyonu (saatlik yenilenir); geçmiş günler sabah kaydından gelir.
     var live={},list=ARC.slice();
-    if(D){
+    var cur={}; // bugün ve yarın aylık özete girmez (canlı veri yokken de)
+    if(D){var td0=T[NOW].slice(0,10);cur[td0]=cur[isoShift(td0,1)]=1}
+    if(D&&LIVE){ // canlı veri yokken bugün/yarın kendi sabah kaydından gösterilir, "canlı" yazılmaz
       var td=T[NOW].slice(0,10),tm=isoShift(td,1);
       DAYS.forEach(function(dd){var k=T[dd.idx[0]].slice(0,10);if((k===td||k===tm)&&dd.idx.length===dayHours(k))live[k]=dd});
       [td,tm].forEach(function(k){if(live[k]&&!list.some(function(x){return x.date===k}))list.push({date:k,f:null,p:null})});
@@ -987,7 +989,7 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
       var rd=ROPEX&&ROPEX.days?ROPEX.days[x.date]:null,rv2=null;
       if(okDay(rd,x.date)&&fm!=null&&rd.every(function(v){return v!=null&&isFinite(v)})){var P2=(BESS&&BESS.params)||{},sp2=SPR!==null?SPR:(P2.spread_eur>=0?P2.spread_eur:15),fx2=P2.eur_mdl>0?P2.eur_mdl:20;rv2=0;
         if(lv)lv.idx.forEach(function(ix){rv2+=(C.e.kw[ix]||0)/1000*CFG.net*(rd[HIX[ix]]-sp2)*fx2});else for(var i2=0;i2<rd.length;i2++)rv2+=(x.f.kw.e[i2]||0)/1000*(x.f.net||CFG.net)*(rd[i2]-sp2)*fx2}
-      if(!lv&&rv!=null&&rv2!=null){var mk=x.date.slice(0,7),mo=mon[mk]||(mon[mk]={d:0,e:0,o:0,r:0,k:0,ow:0,rw:0});mo.d++;mo.e+=fm;mo.o+=rv;mo.r+=rv2;for(var i3=0;i3<pr.length;i3++){var kk=(x.f.kw.e[i3]||0)*(x.f.net||CFG.net);mo.k+=kk;mo.ow+=kk*pr[i3];mo.rw+=kk*rd[i3]}}
+      if(!lv&&!cur[x.date]&&rv!=null&&rv2!=null){var mk=x.date.slice(0,7),mo=mon[mk]||(mon[mk]={d:0,e:0,o:0,r:0,k:0,ow:0,rw:0});mo.d++;mo.e+=fm;mo.o+=rv;mo.r+=rv2;for(var i3=0;i3<pr.length;i3++){var kk=(x.f.kw.e[i3]||0)*(x.f.net||CFG.net);mo.k+=kk;mo.ow+=kk*pr[i3];mo.rw+=kk*rd[i3]}}
       if(a!=null&&fm>0&&!lv){df=(a-fm)/fm*100;na++;sa+=a;sfa+=fm}
       if(x.f&&x.f.late&&!lv)late=true;
       var p=parseT(x.date+"T00:00"),w=lv?t("arc_wait"):"–";
@@ -1398,8 +1400,8 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     return o;
   }
   // Gelen veri mantıklı mı? Uzunluklar, rüzgâr 0–60 m/s, sıcaklık −50…50 °C, ECMWF 100 m değerlerinin %90'ı dolu.
-  function validApi(o){
-    var n=o.time.length,ok=n>=48;
+  function validApi(o,minN){
+    var n=o.time.length,ok=n>=(minN||48);
     ["e","i","g"].forEach(function(m){var x=o[m];if(!x)return;
       ["10m","80m","100m","120m","180m"].forEach(function(l){var a=x[l];if(!a)return;if(a.length!==n){ok=false;return}for(var i=0;i<n;i++){var v=a[i];if(v!=null&&!(v>=0&&v<=60))ok=false}});
       (x.temp||[]).forEach(function(v){if(v!=null&&!(v>-50&&v<50))ok=false});
@@ -1413,12 +1415,41 @@ table.besst tfoot td{font-weight:800;border-bottom:0}
     fetch(CFG.url,{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
       clearTimeout(tm);var d=fromApi(j);if(!validApi(d))throw new Error("bad");
       LAST=Date.now();FAILED=false;BAD=false;useData(d,true,wallNow());loadEns();if(!ARCL){ARCL=true;loadArc()}
-    }).catch(function(e){clearTimeout(tm);FAILED=true;BAD=!!(e&&e.message==="bad");status()});
+    }).catch(function(e){clearTimeout(tm);FAILED=true;BAD=!!(e&&e.message==="bad");status();if(!LIVE)loadSaved()});
+  }
+  // Canlı veri yoksa yedek: depodaki en son günlük tahmin kayıtları (data/forecast, dün/bugün/yarın teslim günleri,
+  // her gün sabah kaydedilen ECMWF/ICON/GFS ham verisi). Gömülü EMBED yalnızca bunlar da okunamazsa kalır.
+  // Kayıt günün gerçek saatlerini sırayla tutar (23/25 saatlik günler dahil), bu yüzden zaman gün başından sayılır.
+  function fromSaved(recs){
+    var o={time:[],ep:[]},ok=true;
+    MODELS.forEach(function(m){o[m]={}});
+    recs.forEach(function(f){
+      var d=f.delivery,n=dayHours(d),r=f.raw||{},b=mdEpoch(d+"T00:00");
+      for(var i=0;i<n;i++){var ms=b+i*36e5;o.ep.push(ms);o.time.push(mdLabel(ms))}
+      MODELS.forEach(function(m){var x=r[m]||{};["10m","80m","100m","120m","180m","dir","temp"].forEach(function(l){
+        var a=x[l]&&x[l].length===n?x[l]:null;if(!a&&l==="100m"&&m==="e")ok=false;
+        o[m][l]=(o[m][l]||[]).concat(a||new Array(n).fill(null))})});
+    });
+    MODELS.forEach(function(m){var x=o[m];["10m","80m","100m","120m","180m"].forEach(function(l){if(!x[l].some(function(v){return v!=null}))delete x[l]});x.prec=[];if(!x["100m"])delete o[m]});
+    return ok&&o.e?o:null;
+  }
+  function loadSaved(){
+    if(typeof fetch!=="function"||LIVE)return;
+    var td=wallNow().slice(0,10),days=[isoShift(td,-1),td,isoShift(td,1)];
+    Promise.all(days.map(function(d){return fetch("data/forecast/"+d+".json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})).then(function(a){
+      if(LIVE)return;
+      var recs=[];for(var k=a.length-1;k>=0;k--){var f=a[k];if(f&&f.delivery===days[k]&&f.raw)recs.unshift(f);else if(recs.length)break}
+      while(recs.length>1&&recs[0].delivery<td)recs.shift(); // bugünün ya da yarının kaydı varsa dünü gösterme
+      if(!recs.length)return;
+      var d=fromSaved(recs);if(!d||!validApi(d,dayHours(recs[0].delivery)))return;
+      var iss=recs[recs.length-1].issued||"";if(FETCHED&&D&&D.saved===iss)return;
+      d.saved=iss;useData(d,false,iss);if(!ARCL){ARCL=true;loadArc()}
+    });
   }
 
   applyStatic();
   if(EMBED)useData(fromEmbed(EMBED),false,EMBED.fetched);
-  load();loadAcc();loadTrk();loadPrices();loadRopex();loadAnn();loadOps();loadSrc();
+  load();loadSaved();loadAcc();loadTrk();loadPrices();loadRopex();loadAnn();loadOps();loadSrc();
   setInterval(load,60*60*1000);
   // Eski çevrimdışı önbellek kaldırıldı: tarayıcıda kalmış kayıt varsa sil.
   try{if(typeof navigator!=="undefined"&&navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}catch(e){}
