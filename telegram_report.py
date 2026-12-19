@@ -638,6 +638,23 @@ def caption(s, now, lang):
     return "\n".join(lines)
 
 
+def tg_post(url, data, headers, timeout, tries=3):
+    """Telegram'a gönderir. 429 (çok istek) gelirse Telegram'ın söylediği süre kadar (en çok 30 sn) bekleyip
+    yeniden dener; diğer hatalar olduğu gibi yükselir."""
+    for k in range(tries):
+        try:
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=timeout))
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k == tries - 1:
+                raise
+            try:
+                wait = int(json.loads(e.read().decode()).get("parameters", {}).get("retry_after", 5))
+            except Exception:
+                wait = 5
+            print(f"Telegram 429, {min(max(wait, 1), 30)} sn sonra yeniden deneniyor")
+            time.sleep(min(max(wait, 1), 30))
+
+
 def send_photo(token, chat, png, cap, quiet):
     import uuid
     bnd = uuid.uuid4().hex
@@ -646,17 +663,15 @@ def send_photo(token, chat, png, cap, quiet):
         parts.append(f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
     parts.append(f'--{bnd}\r\nContent-Disposition: form-data; name="photo"; filename="ecosolaris.png"\r\nContent-Type: image/png\r\n\r\n'.encode() + png + b"\r\n")
     parts.append(f"--{bnd}--\r\n".encode())
-    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendPhoto", data=b"".join(parts),
-                                 headers={"Content-Type": f"multipart/form-data; boundary={bnd}"})
-    return json.load(urllib.request.urlopen(req, timeout=60)).get("ok", False)
+    return tg_post(f"https://api.telegram.org/bot{token}/sendPhoto", b"".join(parts),
+                   {"Content-Type": f"multipart/form-data; boundary={bnd}"}, 60).get("ok", False)
 
 def send(token, chat, text, quiet):
     fields = {"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}
     if quiet:
         fields["disable_notification"] = "true"
     body = urllib.parse.urlencode(fields).encode()
-    r = json.load(urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=body, timeout=30))
-    return r.get("ok", False)
+    return tg_post(f"https://api.telegram.org/bot{token}/sendMessage", body, {}, 30).get("ok", False)
 
 
 ALERT_LANGS_DEFAULT = ["tr", "ro"]  # dil yazılmamış alıcıya uyarılar Türkçe + Romence gider
