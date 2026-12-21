@@ -51,7 +51,7 @@ class Invariants(unittest.TestCase):
             self.assertAlmostEqual(r["with"], grid, delta=1)
             self.assertAlmostEqual(r["extra"], sum((c - b) * x for b, c, x in zip(r["_c"], r["_d"], p)), delta=1)
             self.assertEqual(r["net"], r["extra"] - r["wear"] - r["aux"])
-            self.assertAlmostEqual(r["loss"], r["charged"] - r["discharged"], places=3)
+            self.assertAlmostEqual(r["loss"], r["charged"] - r["discharged"], delta=0.002)  # üç değer de 3 haneye yuvarlı
 
 
 class Wear(unittest.TestCase):
