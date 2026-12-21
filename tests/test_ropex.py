@@ -141,6 +141,16 @@ class MainTest(unittest.TestCase):
             with open(out) as fh:
                 self.assertEqual(json.load(fh)["updated"], first)
 
+    def test_old_days_stay_in_output(self):
+        # Eski günler düşerse Arşiv'in geçmiş ay toplamları her gün küçülür (21.12.2026'da Kasım 25 güne inmişti)
+        with tempfile.TemporaryDirectory() as tmp:
+            ddir, out = os.path.join(tmp, "r"), os.path.join(tmp, "ropex.json")
+            f = lambda d: [50.0] * (25 if d == date(2026, 10, 25) else 24)
+            self.run_main(f, date(2027, 2, 15), ddir, out, now=datetime(2027, 2, 15, 15, 0, tzinfo=ropex.MD))
+            with open(out) as fh:
+                days = json.load(fh)["days"]
+            self.assertEqual(sum(d.startswith("2026-11") for d in days), 30)
+
     def test_stored_days_not_refetched(self):
         with tempfile.TemporaryDirectory() as tmp:
             ddir, out = os.path.join(tmp, "r"), os.path.join(tmp, "ropex.json")

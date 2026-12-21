@@ -25,7 +25,6 @@ CET = ZoneInfo("Europe/Berlin")
 MD = ZoneInfo("Europe/Chisinau")
 DIR = os.path.join("data", "ropex")
 FIRST = date(2026, 10, 22)  # panelde OPEM fiyatı olan ilk günden (23.10.2026) bir gün öncesi: Moldova gününün 00:00 saati bir önceki CET gününe düşer
-KEEP_DAYS = 45
 LO, HI = -500.0, 4000.0  # SDAC'ın uyumlaştırılmış fiyat sınırları (EUR/MWh)
 
 
@@ -142,13 +141,13 @@ def main(ddir=DIR, out="ropex.json", today=None, now=None):
                 print(f"{d}: {len(v)} saat, ort. {sum(v)/len(v):.1f} EUR/MWh")
         d += timedelta(days=1)
     days = {}
-    for k in range(-KEEP_DAYS, 2):
-        day = today + timedelta(days=k)
-        if day < FIRST + timedelta(days=1):
-            continue
+    # Bütün günler yazılır (yılda ≈ 75 KB): Arşiv'in aylık özeti ve ortak raporu eski ayları da buradan toplar.
+    day = FIRST + timedelta(days=1)
+    while day <= today + timedelta(days=1):
         p = local_day(day, ddir)
         if p:
             days[day.isoformat()] = p
+        day += timedelta(days=1)
     try:
         with open(out, encoding="utf-8") as f:
             old = json.load(f)
