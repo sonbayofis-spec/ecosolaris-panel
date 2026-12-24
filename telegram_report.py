@@ -638,21 +638,40 @@ def caption(s, now, lang):
     return "\n".join(lines)
 
 
-def tg_post(url, data, headers, timeout, tries=3):
-    """Telegram'a gönderir. 429 (çok istek) gelirse Telegram'ın söylediği süre kadar (en çok 30 sn) bekleyip
-    yeniden dener; diğer hatalar olduğu gibi yükselir."""
-    for k in range(tries):
+TG_WAITS = (5, 15, 30, 60)  # 5xx/ağ hatasında denemeler arası bekleme (sn); toplam ≈ 2 dk
+
+
+class TelegramDown(Exception):
+    """Telegram geçici olarak yanıt vermiyor (429, 5xx, ağ); tüm denemeler bitti."""
+
+
+def tg_post(url, data, headers, timeout, waits=TG_WAITS):
+    """Telegram'a gönderir. 429'da Telegram'ın söylediği süre kadar (retry_after, en çok 60 sn), 5xx ve ağ
+    hatalarında `waits` sırasıyla bekleyip yeniden dener. Denemeler biterse TelegramDown yükselir;
+    diğer HTTP hataları (400, 401, 403) kalıcıdır, olduğu gibi yükselir."""
+    for k in range(len(waits) + 1):
+        last = k == len(waits)
         try:
             return json.load(urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=timeout))
         except urllib.error.HTTPError as e:
-            if e.code != 429 or k == tries - 1:
+            if e.code != 429 and e.code < 500:
                 raise
-            try:
-                wait = int(json.loads(e.read().decode()).get("parameters", {}).get("retry_after", 5))
-            except Exception:
-                wait = 5
-            print(f"Telegram 429, {min(max(wait, 1), 30)} sn sonra yeniden deneniyor")
-            time.sleep(min(max(wait, 1), 30))
+            if last:
+                raise TelegramDown(f"HTTP {e.code}") from e
+            wait = waits[k]
+            if e.code == 429:
+                try:
+                    wait = int(json.loads(e.read().decode()).get("parameters", {}).get("retry_after", wait))
+                except Exception:
+                    pass
+            wait = min(max(wait, 1), 60)
+            print(f"Telegram {e.code}, {wait} sn sonra yeniden deneniyor")
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            if last:
+                raise TelegramDown(str(e)) from e
+            wait = waits[k]
+            print(f"Telegram'a ulaşılamadı ({e}), {wait} sn sonra yeniden deneniyor")
+        time.sleep(wait)
 
 
 def send_photo(token, chat, png, cap, quiet):
@@ -664,7 +683,7 @@ def send_photo(token, chat, png, cap, quiet):
     parts.append(f'--{bnd}\r\nContent-Disposition: form-data; name="photo"; filename="ecosolaris.png"\r\nContent-Type: image/png\r\n\r\n'.encode() + png + b"\r\n")
     parts.append(f"--{bnd}--\r\n".encode())
     return tg_post(f"https://api.telegram.org/bot{token}/sendPhoto", b"".join(parts),
-                   {"Content-Type": f"multipart/form-data; boundary={bnd}"}, 60).get("ok", False)
+                   {"Content-Type": f"multipart/form-data; boundary={bnd}"}, 60, waits=(5, 15)).get("ok", False)
 
 def send(token, chat, text, quiet):
     fields = {"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}
@@ -727,7 +746,7 @@ def main():
     except Exception as e:  # uyarılar ana raporu asla durdurmasın
         print("Uyarı verisi alınamadı:", e, file=sys.stderr)
         al = None
-    failed = 0
+    failed = down = 0
     for c in chats:
         chat, _, given = c.partition(":")
         given = given.lower()
@@ -741,7 +760,14 @@ def main():
             except Exception as e:
                 print("Fotoğraf gönderilemedi:", e, file=sys.stderr)
         if not ok:
-            ok = send(token, chat, message(s, now, lang), quiet)
+            try:
+                ok = send(token, chat, message(s, now, lang), quiet)
+            except TelegramDown as e:
+                # Telegram'ın kendi geçici arızası: iş kırmızı olmasın (hata e-postası ve İzleme uyarısı
+                # gitmesin); bir sonraki saatlik rapor zaten gider. Kalıcı hatalar (401 vb.) kırmızı kalır.
+                print(f"::warning::Telegram geçici olarak yanıt vermedi ({e}); bu saatin raporu gitmedi")
+                down += 1
+                continue
         print(("OK " if ok else "HATA ") + chat)
         failed += 0 if ok else 1
         for alang in (alert_langs(given) if al else []):
@@ -754,7 +780,10 @@ def main():
                     except Exception as e:
                         print("Uyarı kartı gönderilemedi:", e, file=sys.stderr)
                 if not ok2:
-                    ok2 = send(token, chat, msg, quiet and not loud)
+                    try:
+                        ok2 = send(token, chat, msg, quiet and not loud)
+                    except TelegramDown as e:
+                        print(f"::warning::Uyarı gönderilemedi, Telegram yanıt vermedi ({e})")
                 print(("UYARI OK " if ok2 else "UYARI HATA ") + chat)
     return 1 if failed else 0
 
