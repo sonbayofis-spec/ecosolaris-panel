@@ -9,7 +9,7 @@ ERA5, sahanın "gerçekleşen" rüzgârı yerine kullanılır ve panelle aynı h
   meter_YYYY-MM.csv     saat,kwh               örnek sayaç (bataryasız net üretim)
   scada_YYYY-MM.csv     Timestamp;WindSpeed;ActivePower;Status   örnek Vestas SCADA dışa aktarımı
   program_YYYY-MM.csv   saat,mwh               örnek onaylı program = kayıtlı gün öncesi ECMWF tahmini (data/forecast)
-  invoice_YYYY-MM.csv   ay;kwh;tutar_lei;kur   örnek fatura: sözleşme 038/03 Ek 4 formülüyle (bildirilen × (ROPEX − 15) × kur)
+  invoice_YYYY-MM.csv   ay;kwh;tutar_lei;kur   örnek fatura: bildirilen × (ROPEX × kur − 180 lei/MWh)
 
 Kullanım: python sim_data.py 2026-11
 """
@@ -57,7 +57,7 @@ def build(month, rate=None):
             scada.append((t.replace("T", " "), f"{u:.2f}".replace(".", ","), f"{kw:.0f}", "OK"))
             prog.append((t.replace("T", " "), round(f, 4)))
             inv_kwh += f * 1000
-            inv_lei += f * (r - margin.SPREAD_EUR) * rate
+            inv_lei += f * (r * rate - margin.SPREAD_LEI)
     os.makedirs(SIM, exist_ok=True)
     with open(os.path.join(SIM, f"meter_{month}.csv"), "w", encoding="utf-8", newline="") as fo:
         fo.write("# SIMULASYON: ERA5 ile uretilmis ornek sayac verisi (bataryasiz net uretim). Gercek olcum degildir.\n")
@@ -69,7 +69,7 @@ def build(month, rate=None):
         fo.write("# SIMULASYON: ornek onayli program = kayitli gun oncesi ECMWF tahmini (data/forecast).\n")
         w = csv.writer(fo); w.writerow(["saat", "mwh"]); w.writerows(prog)
     with open(os.path.join(SIM, f"invoice_{month}.csv"), "w", encoding="utf-8", newline="") as fo:
-        fo.write("# SIMULASYON: ornek fatura, sozlesme 038/03 Ek 4 formuluyle (bildirilen x (ROPEX - 15 EUR/MWh) x kur).\n")
+        fo.write("# SIMULASYON: ornek fatura, bildirilen x (ROPEX x kur - 180 lei/MWh).\n")
         w = csv.writer(fo, delimiter=";"); w.writerow(["ay", "kwh", "tutar_lei", "kur"])
         w.writerow([month, round(inv_kwh), round(inv_lei, 2), round(rate, 4)])
     return {"hours": len(meter), "meter_mwh": round(sum(v for _, v in meter) / 1000, 1),

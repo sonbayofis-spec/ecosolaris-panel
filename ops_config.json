@@ -19,12 +19,12 @@
       "source": "C 038/03, Anexa 4 pct. 1",
       "note": "Contract 038/03 Anexa 4 md. 1: Pf_i = PDAM_i − Spread; PDAM = OPCOM ROPEX_DAM_H (EUR/MWh)"
     },
-    "spread_eur": {
-      "value": 15.0,
-      "unit": "EUR/MWh",
-      "status": "dogrulandi",
-      "source": "C 038/03, Anexa 4 pct. 1",
-      "note": "Contract 038/03 Anexa 4 md. 1: Spread = 15 EUR/MWh"
+    "spread_lei": {
+      "value": 180.0,
+      "unit": "lei/MWh",
+      "status": "varsayim",
+      "source": "Kullanıcı kararı 27.12.2026",
+      "note": "Kullanıcı kararı: aracı ücreti her fiyatta 180 lei/MWh. İmzalı 038/03 Anexa 4 md. 1 metninde Spread = 15 EUR/MWh yazar"
     },
     "price_period": {
       "value": "01.01.2026–31.12.2026",

@@ -1,4 +1,4 @@
-"""Trader payı: tek kaynak (margin.py). OPEM 180 lei/MWh, ROPEX 15 EUR/MWh (sözleşme)."""
+"""Trader payı: tek kaynak (margin.py). OPEM ve ROPEX: 180 lei/MWh."""
 import json, os, re, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -8,21 +8,19 @@ import margin
 class MarginTest(unittest.TestCase):
     def test_values(self):
         self.assertEqual(margin.spread_mdl(), 180.0)
-        self.assertEqual(margin.SPREAD_EUR, 15.0)
 
     def test_panel_and_config_match(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
         self.assertEqual(float(re.search(r"SPR_LEI=(\d+)", html).group(1)), margin.SPREAD_LEI)
-        self.assertEqual(float(re.search(r"SPR_ROPEX=(\d+)", html).group(1)), margin.SPREAD_EUR)
         cfg = json.load(open(os.path.join(root, "ops_config.json"), encoding="utf-8"))["contract"]
         self.assertEqual(cfg["spread_2027_lei"]["value"], margin.SPREAD_LEI)
-        self.assertEqual(cfg["spread_eur"]["value"], margin.SPREAD_EUR)
+        self.assertEqual(cfg["spread_lei"]["value"], margin.SPREAD_LEI)
         # metinlerdeki "OPEM − N lei/MWh" aynı değeri yazmalı
         for f in ("index.html", "monthly.py", "telegram_report.py", "bess_telegram.py"):
             txt = open(os.path.join(root, f), encoding="utf-8").read()
-            self.assertEqual(set(re.findall(r"OPEM − (\d+) lei/MWh", txt)), {f"{margin.SPREAD_LEI:g}"}, f)
-            self.assertNotIn("OPEM − 15 EUR", txt)
+            self.assertEqual(set(re.findall(r"(?:OPEM|ROPEX) − (\d+) lei/MWh", txt)), {f"{margin.SPREAD_LEI:g}"}, f)
+            self.assertNotRegex(txt, r"R?OP[EM]{1,2}X? − 15 EUR")
 
     def test_reads_rate_from_bess_json(self):
         with tempfile.TemporaryDirectory() as d:

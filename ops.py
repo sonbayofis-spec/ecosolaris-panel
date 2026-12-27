@@ -2,7 +2,7 @@
 
 1. Rüzgâr üretimi ve dengesizlik: gün gün beklenen üretim (kayıtlı ECMWF gün öncesi tahmini) ve model aralığı
    (ECMWF/ICON/GFS en düşük–en yüksek), trader/PRE'ye bildirilen son program, sayaçtan gerçekleşen net enerji, sapma;
-   fiyatlar ayrı ayrı: OPEM piyasa fiyatı, sözleşme fiyatı (038/03 Ek 4: ROPEX_DAM_H − 15 EUR/MWh), Moldelectrica
+   fiyatlar ayrı ayrı: OPEM piyasa fiyatı, sözleşme fiyatı (ROPEX_DAM_H × kur − 180 lei/MWh, margin.SPREAD_LEI; 038/03 metninde 15 EUR), Moldelectrica
    tahmini dengesizlik fiyatı (DEZ) ve Ecosolaris'e kesilen nihai bedel (fatura; yoksa "Veri bekleniyor").
    Program revizyonları zaman damgasıyla data/ops/revisions/GÜN.json'da birikir (yalnızca eklenir, silinmez).
 2. BESS üç senaryo (ops_bess): kabul dönemi üzerinde, sınır denetimiyle.
@@ -61,7 +61,7 @@ def contract_index(day):
 
 
 def contract_price(day, rate, spread):
-    """Sözleşme fiyatı MDL/MWh ve ROPEX EUR/MWh. 2026: ROPEX − trader payı (038/03 Ek 4).
+    """Sözleşme fiyatı MDL/MWh ve ROPEX EUR/MWh. 2026: ROPEX × kur − trader payı (spread, lei/MWh).
     CONTRACT_END sonrası (varsayım): OPEM − AFTER["spread"] lei/MWh. Fiyat yoksa (None, ROPEX ya da None)."""
     r = ropex.local_day(date.fromisoformat(day))
     if contract_index(day) == "opem":
@@ -69,7 +69,7 @@ def contract_price(day, rate, spread):
         return ([x - AFTER["spread"] for x in op] if op else None), (r or None)
     if not r:
         return None, None
-    return [(x - spread) * rate for x in r], r
+    return [x * rate - spread for x in r], r
 
 
 def opem(day):
@@ -210,8 +210,8 @@ def build_day(day, rate, spread, meters, progs, sim_ok, now, revise=True):
                 "dev": tot(dev)},
         "money": {
             "contract_mdl": money(p, cp),                                            # bildirilen × sözleşme fiyatı
-            "opem_ref_mdl": money(p, [x - margin.spread_mdl() for x in op] if op else None),  # OPEM − trader payı (referans)
-            "ropex_ref_mdl": money(p, [(x - spread) * rate for x in rx] if rx else None),  # ROPEX − trader payı (karşılaştırma)
+            "opem_ref_mdl": money(p, [x - spread for x in op] if op else None),  # OPEM − trader payı (referans)
+            "ropex_ref_mdl": money(p, [x * rate - spread for x in rx] if rx else None),  # ROPEX − trader payı (karşılaştırma)
             "imb_dez_mdl": money(dev, dz),                                           # (sayaç − program) × DEZ
             "imb_cost_mdl": money(dev, [None if dz[h] is None else cp[h] - dz[h] for h in range(n)] if cp and dz else None),
         },
@@ -279,7 +279,9 @@ def acceptance(period, mode, days_out, invoices, rate, spread, cfg):
     inv = None
     if inv_src:
         r = inv_src.get("rate") or rate
-        calc_lei = contract / rate * r if rate else contract
+        # kur farkı yalnızca EUR endeksine uygulanır; trader payı lei olarak sabittir
+        fee = spread * prog_mwh
+        calc_lei = (contract + fee) / rate * r - fee if rate and rows and contract_index(rows[0]["date"]) == "ropex" else contract
         inv = {"kwh": inv_src["kwh"], "lei": inv_src["lei"], "rate": r, "calc_kwh": round(prog_mwh * 1000),
                "calc_lei": round(calc_lei), "diff_lei": round(inv_src["lei"] - calc_lei),
                "diff_pct": round((inv_src["lei"] - calc_lei) / calc_lei * 100, 2) if calc_lei else None,
@@ -388,7 +390,7 @@ def main(today=None, out_path="ops.json"):
     today = today or now_dt.date()
     now = now_dt.strftime("%Y-%m-%dT%H:%M")
     rate = margin.eur_mdl()
-    spread = float(cfg["contract"]["spread_eur"]["value"])
+    spread = float(cfg["contract"]["spread_lei"]["value"])
     c = cfg["contract"]
     if "price_2027" in c:
         AFTER["index"] = c["price_2027"]["value"]
@@ -412,7 +414,7 @@ def main(today=None, out_path="ops.json"):
         viol = sum(v["violations"] for v in sc["scenarios"].values())
         acc["checks"].append({"id": "bess_limits", "ok": viol == 0, "v": viol})
     out = {
-        "updated": now, "rate": round(rate, 4), "rate_src": "bnm (bess.json)", "spread_eur": spread, "spread_lei": margin.SPREAD_LEI,
+        "updated": now, "rate": round(rate, 4), "rate_src": "bnm (bess.json)", "spread_lei": spread,
         "config": config_view(cfg), "days": days, "period_days": per, "acceptance": acc, "bess": sc,
         "integration": integration(meters, m_info, progs, p_files, invoices, now),
     }

@@ -39,7 +39,7 @@ class Monthly(unittest.TestCase):
         self.assertEqual(S["days"], 2)
         self.assertAlmostEqual(S["mwh"], 24 * 0.92 * 1.5, places=3)
         self.assertEqual(S["opem_lei"], round(24 * 0.92 * (2000 - 180)))   # trader payı 180 lei/MWh
-        self.assertEqual(S["ropex_lei"], round(24 * 0.92 * (100 - 15) * 20))
+        self.assertEqual(S["ropex_lei"], round(24 * 0.92 * (100 * 20 - 180)))
         self.assertEqual(S["fixed_lei"], round(24 * 0.92 * 1.5 * 1000 * 2.5))
         self.assertEqual(S["metered_days"], 0)
         p50 = next(x for x in json.load(open(os.path.join(ROOT, "annual.json")))["months"] if x["m"] == 11)["p50"]
@@ -68,7 +68,7 @@ class Monthly(unittest.TestCase):
         mk(self.d, "2027-01-01", [1000.0] * 24, price=[2000.0] * 24)
         json.dump({"days": {"2027-01-01": [100.0] * 24}}, open(os.path.join(self.d, "ropex.json"), "w"))
         S = M.compute("2027-01", 2.5, root=self.d)
-        self.assertEqual(S["ropex_lei"], round(24 * 0.92 * (100 - 15) * 20))
+        self.assertEqual(S["ropex_lei"], round(24 * 0.92 * (100 * 20 - 180)))
         for lang in M.T:
             self.assertIn(M.T[lang]["note27"], M.message(S, lang))
         mk(self.d, "2026-12-31", [1000.0] * 24)

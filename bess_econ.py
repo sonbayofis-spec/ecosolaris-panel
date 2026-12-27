@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo
 import bess
 import mdtime
 import ropex
-from margin import SPREAD_EUR, eur_mdl, spread_mdl
+from margin import eur_mdl, spread_mdl
 
 TZ = ZoneInfo("Europe/Chisinau")
 WEAR_EUR = (0.0, 15.0, 30.0, 45.0)   # EUR / deşarj MWh; senaryo (CRRC verisi bekleniyor)
@@ -111,15 +111,15 @@ def econ(wind, plan_price, pay_price, wear_mdl, aux_kw=AUX_KW):
 
 def day_scenarios(d, wind, rate, wears=WEAR_EUR):
     """{senaryo: {yıpranma EUR: econ}}; fiyatı olmayan senaryo atlanır."""
-    s_op, s_rx = spread_mdl(), SPREAD_EUR * rate   # OPEM payı lei, ROPEX payı EUR (sözleşme)
+    spread = spread_mdl()
     op = opem_day(d)
     rx = ropex_day_mdl(d, rate)
     op_e = estimate(d, opem_day)
     rx_e = estimate(d, lambda x: ropex_day_mdl(x, rate))
-    net = lambda a, s: [p - s for p in a] if a else None
+    net = lambda a: [p - spread for p in a] if a else None
     fixed = [FIXED_LEI * 1000.0] * len(wind)
-    pairs = {"opem": (net(op, s_op), net(op, s_op)), "opem_ea": (net(op_e, s_op), net(op, s_op)), "ropex": (net(rx, s_rx), net(rx, s_rx)),
-             "ropex_ea": (net(rx_e, s_rx), net(rx, s_rx)), "opem_ropex": (net(op, s_op), net(rx, s_rx)), "fixed": (fixed, fixed)}
+    pairs = {"opem": (net(op), net(op)), "opem_ea": (net(op_e), net(op)), "ropex": (net(rx), net(rx)),
+             "ropex_ea": (net(rx_e), net(rx)), "opem_ropex": (net(op), net(rx)), "fixed": (fixed, fixed)}
     out = {}
     for s, (pp, pay) in pairs.items():
         if not pp or not pay or len(pp) != len(wind) or len(pay) != len(wind):
@@ -224,7 +224,7 @@ def main(today=None, out="bess_econ.json"):
     res = {
         "updated": datetime.now(TZ).strftime("%Y-%m-%dT%H:%M"), "simulation": True,
         "note": "Simülasyon: kayıtlı gün öncesi tahmin ile; gerçekleşmiş gelir değildir. ropex = üst sınır (fiyat sonradan açıklanır).",
-        "params": {"eur_mdl": round(rate, 4), "spread_eur": SPREAD_EUR, "spread_mdl": spread_mdl(), "wear_eur": list(WEAR_EUR), "wear_main": WEAR_MAIN,
+        "params": {"eur_mdl": round(rate, 4), "spread_mdl": spread_mdl(), "wear_eur": list(WEAR_EUR), "wear_main": WEAR_MAIN,
                    "fixed_lei_kwh": FIXED_LEI, "aux_kw": AUX_KW, "capex_eur": list(CAPEX_EUR), "p_mw": bess.P_MW,
                    "e_mwh": bess.E_MWH, "usable": bess.USABLE, "rte": bess.RTE, "limit_mw": bess.LIMIT_MW},
         "days_compared": len(full), "first": full[0][0] if full else None, "last": full[-1][0] if full else None,

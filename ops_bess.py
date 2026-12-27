@@ -7,7 +7,7 @@
       gerçek rüzgârın tahminden sapmasını karşılayacak kadar fazladan şarj/deşarj eder (sınırlar içinde).
 
 Üçü de aynı rüzgâr (tahmin + gerçekleşen), aynı fiyat dönemi ve aynı bağlantı koşullarıyla çalışır.
-Ödeme kuralları (sözleşme 038/03): satış = bildirilen program × sözleşme fiyatı (ROPEX − 15 EUR/MWh, kurla MDL);
+Ödeme kuralları (sözleşme 038/03): satış = bildirilen program × sözleşme fiyatı (ROPEX × kur − 180 lei/MWh);
 dengesizlik = (sayaç − program) × DEZ (Ecosolaris PRE, md. 5.1.24–5.1.25). Şarj yalnızca türbinden (şebekeden şarj
 sözleşme ve avizle yasak), bu yüzden nakit şarj maliyeti 0; satılmayan rüzgârın değeri "fırsat maliyeti" olarak ayrıca
 gösterilir (gelirde zaten yer alır, ikinci kez düşülmez). Yıpranma = deşarj MWh × yıpranma bedeli.

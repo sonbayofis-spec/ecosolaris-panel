@@ -21,7 +21,7 @@ import json, math, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from margin import SPREAD_EUR, eur_mdl, price_assumed, spread_mdl
+from margin import eur_mdl, price_assumed, spread_mdl
 import mdtime
 
 URL = ("https://api.open-meteo.com/v1/forecast?latitude=46.8932&longitude=28.6946"
@@ -364,8 +364,8 @@ def ropex_today(h, now, root=None):
     if not pr or len(pr) != n or len(idx) != n:
         return None
     _, kw = compute(h, MODELS["e"])
-    fx = eur_mdl()
-    mdl = sum(kw[j] / 1000 * NET * (pr[k] - SPREAD_EUR) * fx for k, j in enumerate(idx))
+    fx, m = eur_mdl(), spread_mdl()
+    mdl = sum(kw[j] / 1000 * NET * (pr[k] * fx - m) for k, j in enumerate(idx))
     e = sum(kw[j] for j in idx) / 1000 * NET
     return {"ropex_lei": mdl, "ropex_avg": mdl / (e * 1000) if e > 0 else None}
 
