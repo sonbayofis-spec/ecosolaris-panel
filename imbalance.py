@@ -26,7 +26,7 @@ import bess_econ
 import dez
 import mdtime
 import tracking
-from margin import SPREAD_EUR, eur_mdl
+from margin import eur_mdl, spread_mdl
 
 TZ = bess.TZ
 
@@ -75,7 +75,7 @@ def day_imbalance(day, actual, committed, forecast, price, rec=None, rate=20.0, 
 def main(out_path="imbalance.json"):
     meter, _, _ = tracking.read_meter("actual.csv", os.path.join("data", "meter"))
     rate = eur_mdl()
-    spread = SPREAD_EUR * rate
+    spread = spread_mdl()
     days_with = sorted({d for d, _ in meter})
     res = {}
     for day in days_with:
@@ -108,7 +108,7 @@ def main(out_path="imbalance.json"):
     out = {"updated": datetime.now(TZ).strftime("%Y-%m-%dT%H:%M"), "simulation": True,
            "status": "ok" if res else "bekliyor (sayaç verisi yok)",
            "params": {"price": "Moldelectrica DEZ (operatif)", "penalty_eur": {"surplus": up, "short": dn, "src": psrc},
-                      "spread_eur": SPREAD_EUR, "eur_mdl": round(rate, 4), "notify": "09:30", "final": "15:00"},
+                      "spread_mdl": spread, "eur_mdl": round(rate, 4), "notify": "09:30", "final": "15:00"},
            "note": "Bedel = sapma × (OPEM − trader payı − DEZ); dengesizliğin üreticiye DEZ ile aynen yansıdığı varsayılır, sözleşmedeki paylaşım doğrulanmadı. DEZ operatif fiyattır. BESS satırı gerçek rüzgârı önceden bilmeyi varsayar (üst sınır).",
            "days": res, "total": tot}
     old = bess.load_json(out_path) or {}

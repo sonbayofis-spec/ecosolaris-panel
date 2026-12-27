@@ -45,12 +45,12 @@ T = {
   best="En rüzgârlı gün: {d} · {v} MWh", worst="En sakin gün: {d} · {v} MWh",
   down="Duruş/bakım: {e} kayıt, {h} saat, kaçan üretim ≈ {v} MWh", nodown="Duruş/bakım kaydı yok.",
   note="ROPEX'in alıcının fiilen kullandığı endeks olduğu henüz doğrulanmadı.",
-  note27="2027 varsayım: OPEM − 15 EUR, ek sözleşme bekleniyor. ROPEX yalnızca karşılaştırma.", link="Panel", xlsx="Ayrıntılı tablo ekte (Excel).",
+  note27="2027 varsayım: OPEM − 180 lei/MWh, ek sözleşme bekleniyor. ROPEX yalnızca karşılaştırma.", link="Panel", xlsx="Ayrıntılı tablo ekte (Excel).",
   sheet="Özet", sheet2="Günlük", s_title="Ecosolaris Pojăreni · {m} aylık özeti", s_made="Hazırlanma: {d}",
   k=["Kalem", "Değer", "Açıklama"], r_prod="Üretim (MWh)", r_p50="Uzun dönem normali P50 (MWh, kayıtlı günlere oranlı)",
   r_p90="Kötü ay P90 (MWh, oranlı)", r_vs="Normale göre", r_days="Kayıtlı gün", r_act="Sayaç ölçümlü gün", r_opem="OPEM net gelir (lei)",
   r_ropex="ROPEX net gelir (lei)", r_man="Sabit fiyatla gelir (lei)", r_eur="OPEM net gelir (EUR)", r_down="Duruş (saat)", r_lost="Duruşta kaçan üretim (MWh)",
-  r_fx="EUR/MDL kuru", r_spread="Trader payı (EUR/MWh)", r_price="Sabit satış fiyatı (lei/kWh)",
+  r_fx="EUR/MDL kuru", r_spread_o="OPEM trader payı (lei/MWh)", r_spread="ROPEX trader payı (EUR/MWh)", r_price="Sabit satış fiyatı (lei/kWh)",
   d=["Tarih", "Üretim (MWh)", "Kaynak", "OPEM ort. (lei/kWh)", "OPEM net gelir (lei)", "ROPEX net gelir (lei)", "Sabit fiyatla (lei)", "Duruş (saat)", "Dengesizlik riski (lei)"],
   fc="tahmin", act="sayaç", tot="Toplam",
   imb="Dengesizlik riski (tahmini, DEZ fiyatlarıyla): ≈ <b>{v} lei</b> maliyet{p}; sapmaların hepsi ters yönde olsaydı {m} lei",
@@ -73,12 +73,12 @@ T = {
   best="Windiest day: {d} · {v} MWh", worst="Calmest day: {d} · {v} MWh",
   down="Downtime/maintenance: {e} entries, {h} hours, output missed ≈ {v} MWh", nodown="No downtime recorded.",
   note="ROPEX has not yet been confirmed as the index the buyer actually uses.",
-  note27="2027 assumption: OPEM − 15 EUR, contract addendum pending. ROPEX is shown for comparison only.", link="Panel", xlsx="Detailed table attached (Excel).",
+  note27="2027 assumption: OPEM − 180 lei/MWh, contract addendum pending. ROPEX is shown for comparison only.", link="Panel", xlsx="Detailed table attached (Excel).",
   sheet="Summary", sheet2="Daily", s_title="Ecosolaris Pojăreni · {m} monthly summary", s_made="Prepared: {d}",
   k=["Item", "Value", "Note"], r_prod="Output (MWh)", r_p50="Long-term normal P50 (MWh, scaled to recorded days)",
   r_p90="Poor month P90 (MWh, scaled)", r_vs="Versus normal", r_days="Recorded days", r_act="Metered days", r_opem="OPEM net income (lei)",
   r_ropex="ROPEX net income (lei)", r_man="Income at fixed price (lei)", r_eur="OPEM net income (EUR)", r_down="Downtime (hours)", r_lost="Output missed in downtime (MWh)",
-  r_fx="EUR/MDL rate", r_spread="Trader margin (EUR/MWh)", r_price="Fixed sale price (lei/kWh)",
+  r_fx="EUR/MDL rate", r_spread_o="OPEM trader margin (lei/MWh)", r_spread="ROPEX trader margin (EUR/MWh)", r_price="Fixed sale price (lei/kWh)",
   d=["Date", "Output (MWh)", "Source", "OPEM avg (lei/kWh)", "OPEM net income (lei)", "ROPEX net income (lei)", "At fixed price (lei)", "Downtime (hours)", "Imbalance risk (lei)"],
   fc="forecast", act="meter", tot="Total",
   imb="Imbalance risk (estimated, DEZ prices): ≈ <b>{v} lei</b> cost{p}; {m} lei if every deviation went the wrong way",
@@ -101,12 +101,12 @@ T = {
   best="Cea mai vântoasă zi: {d} · {v} MWh", worst="Cea mai calmă zi: {d} · {v} MWh",
   down="Opriri/mentenanță: {e} înregistrări, {h} ore, producție pierdută ≈ {v} MWh", nodown="Nicio oprire înregistrată.",
   note="Nu s-a confirmat încă faptul că ROPEX este indicele folosit efectiv de cumpărător.",
-  note27="Ipoteză 2027: OPEM − 15 EUR, act adițional în așteptare. ROPEX doar pentru comparație.", link="Panou", xlsx="Tabelul detaliat este atașat (Excel).",
+  note27="Ipoteză 2027: OPEM − 180 lei/MWh, act adițional în așteptare. ROPEX doar pentru comparație.", link="Panou", xlsx="Tabelul detaliat este atașat (Excel).",
   sheet="Rezumat", sheet2="Zilnic", s_title="Ecosolaris Pojăreni · rezumatul lunii {m}", s_made="Întocmit: {d}",
   k=["Element", "Valoare", "Notă"], r_prod="Producție (MWh)", r_p50="Normala P50 (MWh, raportată la zilele înregistrate)",
   r_p90="Lună slabă P90 (MWh, raportat)", r_vs="Față de normală", r_days="Zile înregistrate", r_act="Zile cu contor", r_opem="Venit net OPEM (lei)",
   r_ropex="Venit net ROPEX (lei)", r_man="Venit la preț fix (lei)", r_eur="Venit net OPEM (EUR)", r_down="Opriri (ore)", r_lost="Producție pierdută în opriri (MWh)",
-  r_fx="Curs EUR/MDL", r_spread="Marja traderului (EUR/MWh)", r_price="Preț fix de vânzare (lei/kWh)",
+  r_fx="Curs EUR/MDL", r_spread_o="Marja traderului OPEM (lei/MWh)", r_spread="Marja traderului ROPEX (EUR/MWh)", r_price="Preț fix de vânzare (lei/kWh)",
   d=["Data", "Producție (MWh)", "Sursa", "OPEM medie (lei/kWh)", "Venit net OPEM (lei)", "Venit net ROPEX (lei)", "La preț fix (lei)", "Opriri (ore)", "Risc dezechilibru (lei)"],
   fc="prognoză", act="contor", tot="Total",
   imb="Risc de dezechilibru (estimat, prețuri DEZ): ≈ <b>{v} lei</b> cost{p}; {m} lei dacă toate abaterile ar fi în sens nefavorabil",
@@ -165,9 +165,9 @@ def compute(month, price, root=None):
     if root:
         ROOT = root
     import mdtime, tracking
-    from margin import SPREAD_EUR, eur_mdl
+    from margin import SPREAD_EUR, eur_mdl, spread_mdl
     fx = eur_mdl(ROOT)
-    m_lei = SPREAD_EUR * fx  # lei/MWh
+    m_lei = spread_mdl()  # OPEM'den düşülen pay, lei/MWh
     y, mo = map(int, month.split("-"))
     ndays = calendar.monthrange(y, mo)[1]
     actual, _, _ = tracking.read_meter(os.path.join(ROOT, "actual.csv"), os.path.join(ROOT, "data", "meter"))
@@ -224,7 +224,7 @@ def compute(month, price, root=None):
     mwh = round(sum(x["mwh"] for x in days), 3)
     out = {"month": month, "updated": datetime.now(TZ).strftime("%Y-%m-%dT%H:%M"), "days_in_month": ndays, "days": n,
            "metered_days": sum(1 for x in days if x["src"] == "act"), "mwh": mwh, "price_lei": price,
-           "fx": fx, "spread_eur": SPREAD_EUR, "fixed_lei": tot("fixed_lei"), "opem_lei": tot("opem_lei"), "ropex_lei": tot("ropex_lei"),
+           "fx": fx, "spread_eur": SPREAD_EUR, "spread_lei": m_lei, "fixed_lei": tot("fixed_lei"), "opem_lei": tot("opem_lei"), "ropex_lei": tot("ropex_lei"),
            "opem_days": sum(1 for x in days if x["opem_lei"] is not None), "ropex_days": sum(1 for x in days if x["ropex_lei"] is not None),
            "p50": round(mon["p50"] * n / ndays, 1) if mon and n else None, "p90": round(mon["p90"] * n / ndays, 1) if mon and n else None,
            "downtime": {"events": len(events), "hours": sum(1 for d, _ in down if d.startswith(month)),
@@ -326,7 +326,7 @@ def xlsx(S, lang, path):
             (x["r_imb_mwh"], im.get("est_mwh"), "#,##0.0", x["n_imb_mwh"]), (x["r_imb_act"], im.get("act_lei"), "#,##0", x["n_imb_act"]),
             (x["r_imb_days"], f'{im.get("days", 0)}/{S["days"]}', None, ""),
             (x["r_down"], S["downtime"]["hours"], "#,##0.0", ""), (x["r_lost"], S["downtime"]["lost_mwh"], "#,##0.0", ""),
-            (x["r_price"], S["price_lei"], "0.00", ""), (x["r_fx"], S["fx"], "0.0000", ""), (x["r_spread"], S["spread_eur"], "0.0", "")]
+            (x["r_price"], S["price_lei"], "0.00", ""), (x["r_fx"], S["fx"], "0.0000", ""), (x["r_spread_o"], S.get("spread_lei"), "0", ""), (x["r_spread"], S["spread_eur"], "0.0", "")]
     for k, v, nf, note in rows:
         ws.append([k, v, note])
         if nf:

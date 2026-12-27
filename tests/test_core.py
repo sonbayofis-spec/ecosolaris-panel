@@ -373,8 +373,8 @@ class TelegramText(unittest.TestCase):
             m27 = tr.message({**self.s, **extras}, later, lang)
             c27 = tr.caption({**self.s, **extras}, later, lang)
             self.assertNotIn("2027", m26)
-            self.assertIn("OPEM − 15 EUR", m27)
-            self.assertIn("OPEM − 15 EUR", c27)
+            self.assertIn("OPEM − 180 lei/MWh", m27)
+            self.assertIn("OPEM − 180 lei/MWh", c27)
 
     def test_card_data_has_optional_lines_only_with_extras(self):
         extras = {"p10": 8.0, "p50": 11.0, "p90": 15.0, "opem_lei": 7900.0, "opem_avg": 4.2}

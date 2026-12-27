@@ -266,8 +266,8 @@ def main():
     cost = {"hours": 0, "abs_mwh": 0.0, "cost_mdl": 0.0, "over_mdl": 0.0, "under_mdl": 0.0, "dez_hours": 0, "dez_cost_mdl": 0.0}
     try:  # Moldelectrica tek dengesizlik fiyatı (dez.py); yoksa yalnızca OPEM referansı
         import dez
-        from margin import SPREAD_EUR, eur_mdl
-        spread = SPREAD_EUR * eur_mdl()
+        from margin import spread_mdl
+        spread = spread_mdl()
     except Exception:
         dez = None
     for fp in sorted(glob.glob(os.path.join(a.forecast_dir, "*.json"))):

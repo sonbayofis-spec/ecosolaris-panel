@@ -64,7 +64,7 @@ L = {
            "expected": "beklenen üretim", "conf": "Tahmin güvenilirliği", "levels": ["Yüksek", "Orta", "Düşük"],
            "times": "{m} ortalamasının {x} katı", "pct": "{m} ortalamasına göre %{p}", "lo": "{m} ayı normal üretiminden %{d} az", "hi": "{m} ayı normal üretiminden %{d} fazla", "eq": "{m} ayı normal üretimi düzeyinde", "gross": "brüt satış",
            "stop": "{n} saat rüzgâr yetersiz, üretim yok", "link": "Paneli aç",
-           "pr": "hava belirsizliği (P10–P90): {lo}–{hi} MWh · ortanca {mid}", "opem": "OPEM − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "ropex": "ROPEX − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "opem27": "OPEM − trader payıyla: {lei} lei (ort. {p} lei/kWh, 2027 varsayım: OPEM − 15 EUR, ek sözleşme bekleniyor)", "ropex27": "ROPEX − trader payıyla: {lei} lei (ort. {p} lei/kWh, karşılaştırma)", "dec": ","},
+           "pr": "hava belirsizliği (P10–P90): {lo}–{hi} MWh · ortanca {mid}", "opem": "OPEM − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "ropex": "ROPEX − trader payıyla: {lei} lei (ort. {p} lei/kWh, referans)", "opem27": "OPEM − trader payıyla: {lei} lei (ort. {p} lei/kWh, 2027 varsayım: OPEM − 180 lei/MWh, ek sözleşme bekleniyor)", "ropex27": "ROPEX − trader payıyla: {lei} lei (ort. {p} lei/kWh, karşılaştırma)", "dec": ","},
     "en": {"mon": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
            "month": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
            "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -73,7 +73,7 @@ L = {
            "expected": "expected output", "conf": "Forecast confidence", "levels": ["High", "Medium", "Low"],
            "times": "{x}× a normal {m} day", "pct": "{p}% of a normal {m} day", "lo": "{d}% below normal {m} output", "hi": "{d}% above normal {m} output", "eq": "in line with normal {m} output", "gross": "gross sales",
            "stop": "{n} h too calm to produce", "link": "Open panel",
-           "pr": "weather uncertainty (P10–P90): {lo}–{hi} MWh · median {mid}", "opem": "At OPEM day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "ropex": "At ROPEX day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "opem27": "At OPEM day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, 2027 assumption: OPEM − 15 EUR, contract addendum pending)", "ropex27": "At ROPEX day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, comparison)", "dec": "."},
+           "pr": "weather uncertainty (P10–P90): {lo}–{hi} MWh · median {mid}", "opem": "At OPEM day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "ropex": "At ROPEX day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, reference)", "opem27": "At OPEM day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, 2027 assumption: OPEM − 180 lei/MWh, contract addendum pending)", "ropex27": "At ROPEX day-ahead prices less trader margin: {lei} lei (avg {p} lei/kWh, comparison)", "dec": "."},
     "ro": {"mon": ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"],
            "month": ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
            "days": ["Lun", "Mar", "Mie", "Joi", "Vin", "Sâm", "Dum"],
@@ -82,7 +82,7 @@ L = {
            "expected": "producție estimată", "conf": "Încredere în prognoză", "levels": ["ridicată", "medie", "scăzută"],
            "times": "de {x} ori o zi normală de {m}", "pct": "{p}% dintr-o zi normală de {m}", "lo": "cu {d}% sub producția normală din {m}", "hi": "cu {d}% peste producția normală din {m}", "eq": "la nivelul producției normale din {m}", "gross": "vânzări brute",
            "stop": "{n} ore fără vânt suficient", "link": "Deschide panoul",
-           "pr": "incertitudine meteo (P10–P90): {lo}–{hi} MWh · mediană {mid}", "opem": "La prețurile OPEM pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "ropex": "La prețurile ROPEX pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "opem27": "La prețurile OPEM pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, ipoteză 2027: OPEM − 15 EUR, act adițional în așteptare)", "ropex27": "La prețurile ROPEX pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, comparație)", "dec": ","},
+           "pr": "incertitudine meteo (P10–P90): {lo}–{hi} MWh · mediană {mid}", "opem": "La prețurile OPEM pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "ropex": "La prețurile ROPEX pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, referință)", "opem27": "La prețurile OPEM pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, ipoteză 2027: OPEM − 180 lei/MWh, act adițional în așteptare)", "ropex27": "La prețurile ROPEX pentru ziua următoare, minus marja traderului: {lei} lei (medie {p} lei/kWh, comparație)", "dec": ","},
 }
 
 A = {
@@ -346,7 +346,7 @@ def opem_today(h, now):
     if not pr or len(pr) != n or len(idx) != n:
         return None
     _, kw = compute(h, MODELS["e"])
-    m = spread_mdl()  # trader payı OPEM'den düşülür (sözleşme Ek 4)
+    m = spread_mdl()  # trader payı OPEM'den düşülür (margin.SPREAD_LEI)
     mdl = sum(kw[j] / 1000 * NET * (pr[k] - m) for k, j in enumerate(idx))
     e = sum(kw[j] for j in idx) / 1000 * NET
     return {"opem_lei": mdl, "opem_avg": mdl / (e * 1000) if e > 0 else None}
