@@ -49,5 +49,41 @@ class ArchiveTest(unittest.TestCase):
             self.assertNotIn("date", arc["2026-11-12"])
 
 
+class RetryTest(unittest.TestCase):
+    def _run(self, seq, fn):
+        import io, urllib.error
+        from unittest import mock
+        calls = list(seq)
+        def fake(req, timeout):
+            r = calls.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        with mock.patch.object(accuracy.urllib.request, "urlopen", fake), mock.patch.object(accuracy.time, "sleep") as sl:
+            return fn(), sl
+
+    def test_network_error_then_ok(self):
+        import io, urllib.error
+        out, sl = self._run([urllib.error.URLError("[Errno 101] Network is unreachable"), io.BytesIO(b"ok")],
+                            lambda: accuracy.get("https://x.test/"))
+        self.assertEqual(out, "ok")
+        sl.assert_called_once_with(accuracy.WAITS[0])
+
+    def test_all_fail_raises_source_down(self):
+        import urllib.error
+        with self.assertRaises(accuracy.SourceDown):
+            self._run([urllib.error.URLError("x")] * (len(accuracy.WAITS) + 1), lambda: accuracy.get("https://x.test/"))
+
+    def test_4xx_is_permanent(self):
+        import io, urllib.error
+        with self.assertRaises(urllib.error.HTTPError):
+            self._run([urllib.error.HTTPError("u", 400, "x", {}, io.BytesIO(b""))], lambda: accuracy.get("https://x.test/"))
+
+    def test_run_exits_zero_on_source_down(self):
+        from unittest import mock
+        with mock.patch.object(accuracy, "main", side_effect=accuracy.SourceDown("x")):
+            self.assertEqual(accuracy.run(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

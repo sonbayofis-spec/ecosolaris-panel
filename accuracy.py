@@ -8,7 +8,7 @@ Ayrıca her günün sonucunu data/accuracy/days.json arşivine ekler (gün → �
 model başına ortalama mutlak hata ve saat sayısı). Arşiv yalnızca büyür; her çalışmada son BACK gün yeniden
 hesaplanıp eksik günler doldurulur, böylece atlanan geceler ve geçmiş (BACK güne kadar) sonradan tamamlanır.
 """
-import csv, io, json, os, sys, urllib.request
+import csv, io, json, os, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -20,9 +20,33 @@ BACK = 45   # arşiv için geriye bakılan gün sayısı
 ARCHIVE = os.path.join("data", "accuracy", "days.json")
 
 
-def get(url):
+WAITS = (15, 30, 60, 90)  # geçici hatada denemeler arası bekleme (sn); toplam ≈ 3 dk
+
+
+class SourceDown(Exception):
+    """Kaynak (Open-Meteo, IEM) ya da GitHub sunucusunun ağı geçici olarak erişilemez; tüm denemeler bitti."""
+
+
+def get(url, waits=WAITS):
+    """GET; ağ hatası, zaman aşımı, 429 ve 5xx'te `waits` sırasıyla bekleyip yeniden dener (21.12 ve 26.12.2026'da
+    gece yarısı çalışması "Network is unreachable" ile düştü). Denemeler biterse SourceDown; 4xx kalıcıdır, yükselir."""
     req = urllib.request.Request(url, headers={"User-Agent": "ecosolaris-panel"})
-    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+    for k in range(len(waits) + 1):
+        last = k == len(waits)
+        try:
+            return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500:
+                raise
+            if last:
+                raise SourceDown(f"HTTP {e.code}") from e
+            err = e
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            if last:
+                raise SourceDown(str(e)) from e
+            err = e
+        print(f"Veri alınamadı ({err}); {waits[k]} sn sonra yeniden denenecek ({k + 2}/{len(waits) + 1}).", file=sys.stderr)
+        time.sleep(waits[k])
 
 
 def day_record(day, fcmap, obs):
@@ -125,5 +149,15 @@ def main():
     return 0
 
 
+def run():
+    """Kaynaklar geçici olarak erişilemezse iş kırmızı olmasın (hata e-postası gitmesin): arşiv her çalışmada son
+    BACK günü yeniden doldurduğu için kaçan gece bir sonraki çalışmada tamamlanır. Kalıcı hatalar kırmızı kalır."""
+    try:
+        return main()
+    except SourceDown as e:
+        print(f"::warning::Tahmin doğruluğu verisi alınamadı ({e}); dosyalar değişmedi, sonraki çalışmada tamamlanır")
+        return 0
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())
