@@ -14,7 +14,7 @@ permissions:
 jobs:
   dogruluk:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12  # get() iki kaynakta ≈ 3'er dk yeniden deneyebilir
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
