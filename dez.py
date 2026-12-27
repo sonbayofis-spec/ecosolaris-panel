@@ -23,7 +23,7 @@ import csv, glob, hashlib, io, json, os, sys, urllib.request, zipfile
 from datetime import date, datetime, timedelta
 
 import mdtime
-from margin import SPREAD_EUR, eur_mdl
+from margin import eur_mdl, spread_mdl
 
 DIR = os.path.join("data", "dez")
 PRICE_DIR = os.path.join("data", "prices")
@@ -167,7 +167,7 @@ def opem_net(day, spread):
 def stats(days=STATS_DAYS, today=None):
     """Son `days` günde DEZ ile OPEM net fiyatının karşılaştırması. 1 MWh fazla teslimin bedeli DA − DEZ, eksiğin DEZ − DA."""
     rate = eur_mdl()
-    spread = SPREAD_EUR * rate
+    spread = spread_mdl()
     today = today or datetime.now(mdtime.TZ).date()
     n = {"long": [], "short": []}
     costs_up, costs_dn, h_long = [], [], {}
@@ -196,7 +196,7 @@ def stats(days=STATS_DAYS, today=None):
         side[s] = {"share_pct": round(100 * len(xs) / hours, 1), "dez_mdl": round(mean([a for a, _ in xs]) or 0),
                    "da_net_mdl": round(mean([b for _, b in xs]) or 0)}
     return {
-        "from": first, "to": last, "hours": hours, "eur_mdl": round(rate, 4), "spread_eur": SPREAD_EUR,
+        "from": first, "to": last, "hours": hours, "eur_mdl": round(rate, 4), "spread_mdl": spread,
         "side": side,
         # ortalama (gelir ve gider birlikte): artı = maliyet
         "surplus_mean_eur": r2(mean(costs_up)), "short_mean_eur": r2(mean(costs_dn)),

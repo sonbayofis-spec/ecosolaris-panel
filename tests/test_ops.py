@@ -125,7 +125,7 @@ if __name__ == "__main__":
 
 
 class TestContractPrice2027(unittest.TestCase):
-    """2026: ROPEX − trader payı (038/03). 2027 (CONTRACT_END sonrası, varsayım): OPEM − spread_2027_eur."""
+    """2026: ROPEX − trader payı (038/03). 2027 (CONTRACT_END sonrası, varsayım): OPEM − spread_2027_lei."""
 
     def test_index_switch(self):
         from unittest import mock
@@ -136,10 +136,10 @@ class TestContractPrice2027(unittest.TestCase):
         self.assertEqual(ops.contract_index("2026-12-31"), "ropex")
         self.assertEqual(ops.contract_index("2027-01-01"), "opem")
         self.assertAlmostEqual(cp26[0], (100 - 15) * rate)
-        self.assertAlmostEqual(cp27[0], 2000 - ops.AFTER["spread"] * rate)
+        self.assertAlmostEqual(cp27[0], 2000 - 180)
         self.assertEqual(r27, rx)   # ROPEX karşılaştırma için yine döner
 
     def test_config_has_single_2027_spread(self):
         cfg = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ops_config.json"), encoding="utf-8"))
         self.assertEqual(cfg["contract"]["price_2027"]["value"], "opem")
-        self.assertEqual(cfg["contract"]["spread_2027_eur"]["value"], 15.0)
+        self.assertEqual(cfg["contract"]["spread_2027_lei"]["value"], 180.0)

@@ -6,7 +6,7 @@ Girdi: data/forecast/YYYY-MM-DD.json (gün öncesi ECMWF tahmini, kW) ve data/pr
 Kurallar (sözleşme 038/03 ve bağlantı koşulları):
 - Batarya yalnızca türbinin ürettiği enerjiyle şarj olur; şebekeden çekiş yok.
 - Sayaçta (Pilon-95) şebekeye verilen güç 3,96 MW'ı geçemez: rüzgâr − şarj + deşarj ≤ 3,96.
-- Satış fiyatı = saatlik piyasa fiyatı − spread (15 EUR/MWh, BNM kuruyla MDL'ye çevrilir).
+- Satış fiyatı = saatlik OPEM fiyatı − trader payı (margin.SPREAD_LEI, 180 lei/MWh).
 - Günde en fazla bir tam çevrim.
 - Ufuk 48 saat (13.12.2026, kullanıcı kararı): gün için plan, ertesi günün tahmini ve fiyatıyla (yayınlanmadıysa
   7 gün ortalaması) birlikte çözülür, yalnızca ilk 24 saat o günün planıdır. Gün, önceki günün bildirilen programının
@@ -36,7 +36,7 @@ E_MWH = 5.016       # batarya kapasitesi (CRRC CESS-L5016)
 USABLE = 0.90       # kullanılabilir pay (varsayım)
 RTE = 0.88          # gidiş-dönüş verimi (varsayım)
 LIMIT_MW = 3.96     # sayaçta şebekeye verilebilecek en yüksek güç
-from margin import SPREAD_EUR, EUR_MDL_FALLBACK  # trader payı: tek kaynak margin.py
+from margin import spread_mdl, EUR_MDL_FALLBACK  # trader payı: tek kaynak margin.py
 WEAR = 0.0          # MDL / satılan MWh; batarya yıpranma payı (üretici verisi gelince)
 Q = 0.02            # hesap adımı, MWh
 
@@ -234,8 +234,8 @@ HORIZON_DAYS = 2   # 48 saatlik plan (ECO-08; kullanıcı kararı 13.12.2026). 1
 
 
 def day_plan(day, wind, price, src, spread, issued=None, soc0=0.0, ahead=None, horizon_days=None, end_fixed=None,
-             carry_price=None):
-    """Günün planı. soc0: gün başındaki doluluk (MWh, önceki günün programından). ahead: (rüzgâr, ham fiyat, kaynak)
+             carry_price=None, rate=None):
+    """Günün planı. rate: EUR/MDL kuru (yıpranma senaryoları; verilmezse margin.eur_mdl). soc0: gün başındaki doluluk (MWh, önceki günün programından). ahead: (rüzgâr, ham fiyat, kaynak)
     ertesi gün için; verilirse 48 saatlik ufukla çözülür ve günün sonunda bataryada enerji kalabilir. end_fixed: gün
     sonu doluluğu sabit (bugünün programı donmuşsa onun bitişi; ertesi günün planı buna dayanır). carry_price: gün
     sonunda kalan enerjinin satılacağı net fiyat (MDL/MWh) bilinmiyorsa (end_fixed) dışarıdan verilir."""
@@ -288,7 +288,7 @@ def day_plan(day, wind, price, src, spread, issued=None, soc0=0.0, ahead=None, h
             "base_mdl": round(base), "extra_mdl": round(total - base + v_out - v_in), "sold_mwh": round(sum(d), 2),
             "charged_mwh": round(sum(c), 2), "peak_mw": round(max(grid), 2),
             # ECO-06: çevrim kaybı (dönüşümde kaybolan, gelirde zaten var, bilgi), eşdeğer tam çevrim, yıpranma senaryoları
-            "loss_mwh": round(sum(c) * (1 - ec) + sum(d) * (1 / ec - 1), 2), "efc": round(sum(d) / E_MWH, 3), "econ": wear_econ(wind, net, spread / SPREAD_EUR if spread else None),
+            "loss_mwh": round(sum(c) * (1 - ec) + sum(d) * (1 / ec - 1), 2), "efc": round(sum(d) / E_MWH, 3), "econ": wear_econ(wind, net, rate),
             # Duvar saati (0–23), satır başına: yaz saati günlerinde 23/25 satır olur (Mart: 03 yok, Ekim: 03 iki kez).
             "hours": mdtime.local_hours(day) if len(wind) == mdtime.hours_in_day(day) else list(range(len(wind)))}
 
@@ -427,7 +427,7 @@ def price_for(day):
 def main():
     now = datetime.now(TZ)
     rate, rate_src = eur_rate(now.date())
-    spread = SPREAD_EUR * rate
+    spread = spread_mdl()
     days = {}
     # Yarın önce: bugünün donmuş programı gün sonunda enerji bırakıyorsa onun değeri yarının satış fiyatıyla hesaplanır.
     for k in (1, 0):
@@ -446,13 +446,13 @@ def main():
         days[day] = day_plan(day, w, p, src, spread, (load_json(os.path.join(FC_DIR, f"{day}.json")) or {}).get("issued"),
                              soc0=start_soc(day, days), ahead=ahead,
                              end_fixed=end_soc(frozen, cur.get("soc0", 0.0)) if frozen and HORIZON_DAYS >= 2 else None,
-                             carry_price=carry_price_of(days.get(nd)))
+                             carry_price=carry_price_of(days.get(nd)), rate=rate)
         r = days[day]
         print(f"{day}: fiyat={src}, ufuk {r['horizon_h']} saat, doluluk {r['soc0']}→{r['soc_end']} MWh, "
               f"satılan {r['sold_mwh']} MWh, ek gelir {r['extra_mdl']} MDL")
     days = dict(sorted(days.items()))
     params = {"p_mw": P_MW, "e_mwh": E_MWH, "usable": USABLE, "rte": RTE, "limit_mw": LIMIT_MW, "horizon_days": HORIZON_DAYS,
-              "spread_eur": SPREAD_EUR, "eur_mdl": round(rate, 4), "eur_src": rate_src, "spread_mdl": round(spread, 1)}
+              "eur_mdl": round(rate, 4), "eur_src": rate_src, "spread_mdl": round(spread, 1)}
     old = load_json("bess.json") or {}
     changed = old.get("days") != days or old.get("params") != params
     out = {"unit": "MWh, MDL/MWh", "updated": now.strftime("%Y-%m-%dT%H:%M") if changed or not old.get("updated") else old["updated"],

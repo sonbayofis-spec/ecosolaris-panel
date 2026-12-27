@@ -51,9 +51,9 @@ def forecast(day):
     return e, [min(m[h] for m in mods) for h in range(n)], [max(m[h] for m in mods) for h in range(n)], f.get("issued")
 
 
-# 2027 ve sonrası (margin.CONTRACT_END'den sonra): sözleşme fiyatı varsayımı OPEM − AFTER["spread"] (ops_config.json
-# price_2027, spread_2027_eur; kullanıcı kararı 16.12.2026). main() ops_config'den doldurur.
-AFTER = {"index": "opem", "spread": 15.0}
+# 2027 ve sonrası (margin.CONTRACT_END'den sonra): sözleşme fiyatı varsayımı OPEM − AFTER["spread"] lei/MWh (ops_config.json
+# price_2027, spread_2027_lei; kullanıcı kararı 27.12.2026). main() ops_config'den doldurur.
+AFTER = {"index": "opem", "spread": margin.SPREAD_LEI}
 
 
 def contract_index(day):
@@ -62,11 +62,11 @@ def contract_index(day):
 
 def contract_price(day, rate, spread):
     """Sözleşme fiyatı MDL/MWh ve ROPEX EUR/MWh. 2026: ROPEX − trader payı (038/03 Ek 4).
-    CONTRACT_END sonrası (varsayım): OPEM − AFTER["spread"] EUR/MWh. Fiyat yoksa (None, ROPEX ya da None)."""
+    CONTRACT_END sonrası (varsayım): OPEM − AFTER["spread"] lei/MWh. Fiyat yoksa (None, ROPEX ya da None)."""
     r = ropex.local_day(date.fromisoformat(day))
     if contract_index(day) == "opem":
         op = opem(day)
-        return ([x - AFTER["spread"] * rate for x in op] if op else None), (r or None)
+        return ([x - AFTER["spread"] for x in op] if op else None), (r or None)
     if not r:
         return None, None
     return [(x - spread) * rate for x in r], r
@@ -210,7 +210,7 @@ def build_day(day, rate, spread, meters, progs, sim_ok, now, revise=True):
                 "dev": tot(dev)},
         "money": {
             "contract_mdl": money(p, cp),                                            # bildirilen × sözleşme fiyatı
-            "opem_ref_mdl": money(p, [x - spread * rate for x in op] if op else None),  # OPEM − trader payı (referans)
+            "opem_ref_mdl": money(p, [x - margin.spread_mdl() for x in op] if op else None),  # OPEM − trader payı (referans)
             "ropex_ref_mdl": money(p, [(x - spread) * rate for x in rx] if rx else None),  # ROPEX − trader payı (karşılaştırma)
             "imb_dez_mdl": money(dev, dz),                                           # (sayaç − program) × DEZ
             "imb_cost_mdl": money(dev, [None if dz[h] is None else cp[h] - dz[h] for h in range(n)] if cp and dz else None),
@@ -392,8 +392,8 @@ def main(today=None, out_path="ops.json"):
     c = cfg["contract"]
     if "price_2027" in c:
         AFTER["index"] = c["price_2027"]["value"]
-    if "spread_2027_eur" in c:
-        AFTER["spread"] = float(c["spread_2027_eur"]["value"])
+    if "spread_2027_lei" in c:
+        AFTER["spread"] = float(c["spread_2027_lei"]["value"])
     m_real, m_sim, m_info = meter_sources()
     p_real, p_sim, p_files = program_sources()
     meters, progs = (m_real, m_sim), (p_real, p_sim)
@@ -412,7 +412,7 @@ def main(today=None, out_path="ops.json"):
         viol = sum(v["violations"] for v in sc["scenarios"].values())
         acc["checks"].append({"id": "bess_limits", "ok": viol == 0, "v": viol})
     out = {
-        "updated": now, "rate": round(rate, 4), "rate_src": "bnm (bess.json)", "spread_eur": spread,
+        "updated": now, "rate": round(rate, 4), "rate_src": "bnm (bess.json)", "spread_eur": spread, "spread_lei": margin.SPREAD_LEI,
         "config": config_view(cfg), "days": days, "period_days": per, "acceptance": acc, "bess": sc,
         "integration": integration(meters, m_info, progs, p_files, invoices, now),
     }

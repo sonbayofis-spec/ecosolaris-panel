@@ -38,7 +38,7 @@ class Monthly(unittest.TestCase):
         S = self.run_month()
         self.assertEqual(S["days"], 2)
         self.assertAlmostEqual(S["mwh"], 24 * 0.92 * 1.5, places=3)
-        self.assertEqual(S["opem_lei"], round(24 * 0.92 * (2000 - 15 * 20)))   # trader payı 15 EUR × 20 lei
+        self.assertEqual(S["opem_lei"], round(24 * 0.92 * (2000 - 180)))   # trader payı 180 lei/MWh
         self.assertEqual(S["ropex_lei"], round(24 * 0.92 * (100 - 15) * 20))
         self.assertEqual(S["fixed_lei"], round(24 * 0.92 * 1.5 * 1000 * 2.5))
         self.assertEqual(S["metered_days"], 0)
@@ -106,7 +106,7 @@ class Monthly(unittest.TestCase):
         self.assertEqual((im["days"], im["est_days"], im["hours"]), (1, 1, 23))
         e = M.err_mwh(0.92)
         self.assertTrue(0.201 <= e <= 0.204)
-        da = 2000 - 15 * 20
+        da = 2000 - 180
         exp = 0.5 * e * (12 * abs(da + 8000) + 11 * abs(da - 5000))
         self.assertAlmostEqual(im["est_lei"], round(exp), delta=2)
         self.assertAlmostEqual(im["est_max_lei"], round(2 * exp), delta=2)

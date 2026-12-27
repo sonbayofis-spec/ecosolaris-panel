@@ -54,8 +54,8 @@ class MultiDay(unittest.TestCase):
         rate = 20.0
         days = [(d, w) for d, w, _ in real_days(6)]
         r = bess_econ.multi_day_sim(days, rate, horizon=1)
-        base = sum(bess_econ.econ(w, [x - 15 * rate for x in bess_econ.opem_day(d)],
-                                  [x - 15 * rate for x in bess_econ.opem_day(d)], 0.0)["extra"] for d, w in days)
+        base = sum(bess_econ.econ(w, [x - 180 for x in bess_econ.opem_day(d)],
+                                  [x - 180 for x in bess_econ.opem_day(d)], 0.0)["extra"] for d, w in days)
         self.assertAlmostEqual(r["extra"], base, delta=3 * len(days))
 
 

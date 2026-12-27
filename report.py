@@ -19,7 +19,7 @@ from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from margin import SPREAD_EUR, eur_mdl
+from margin import SPREAD_EUR, SPREAD_LEI, eur_mdl, spread_mdl
 import mdtime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -50,7 +50,7 @@ L = {
   y_title="Yıllara göre üretim (aynı türbin, geçmiş rüzgârla)", y_year="Yıl", y_mwh="MWh", y_cf="Kapasite faktörü", y_hub="Göbek rüzgârı (m/s)", y_lei="Gelir (lei)", y_avg="Ortalama",
   a_title="Gerçekleşen piyasa fiyatlarıyla gelir (sabah kaydedilen tahminle)", a_mon="Aylık özet", a_day="Günlük",
   a_m="Ay", a_d="Gün", a_fc="Tahmin (MWh)", a_opem="OPEM ort. (lei/kWh)", a_on="OPEM net gelir (lei)", a_rn="ROPEX net gelir (lei)", a_df="ROPEX − OPEM (lei)", a_man="Manuel fiyatla (lei)",
-  a_date="Tarih", a_note="Üretim sayaç ölçümü değil, her sabah 09:30'dan önce kaydedilen tahmindir. Net gelir: saatlik fiyattan trader payı ({s} EUR/MWh) düşülmüş. ROPEX alıcının fiilen kullandığı endeks olarak henüz doğrulanmadı.",
+  a_date="Tarih", a_note="Üretim sayaç ölçümü değil, her sabah 09:30'dan önce kaydedilen tahmindir. Net gelir: saatlik fiyattan trader payı (OPEM {o} lei/MWh, ROPEX {s} EUR/MWh) düşülmüş. ROPEX alıcının fiilen kullandığı endeks olarak henüz doğrulanmadı.",
   a_tot="Toplam",
   v_title="Varsayımlar ve yöntem",
   v=[("Türbin", "Vestas V90-2.0 MW, rotor 90 m, göbek 105 m, rakım 176 m"),
@@ -62,7 +62,7 @@ L = {
      ("P90", "P50 − 1,282 × σ (σ = yıllar arası standart sapma, %{cov}). 10 yıllık P90 için σ/√10"),
      ("Satış fiyatı", "Özet sayfasındaki sarı hücre (panel varsayılanı 2,50 lei/kWh)"),
      ("Kur", "BNM, BESS planındaki son kur"),
-     ("Gerçekleşen", "OPEM PZU ve OPCOM ROPEX_DAM_H saatlik fiyatları, trader payı {s} EUR/MWh"),
+     ("Gerçekleşen", "OPEM PZU ve OPCOM ROPEX_DAM_H saatlik fiyatları, trader payı OPEM {o} lei/MWh, ROPEX {s} EUR/MWh"),
      ("Uyarı", "Sayaç verisi gelince saha katsayısı kalibre edilecek ve bu rapor yeniden üretilecek")]),
  "en": dict(
   sheets=["Summary", "Monthly", "Years", "Market actuals", "Assumptions"],
@@ -87,7 +87,7 @@ L = {
   y_title="Production by year (same turbine, historical wind)", y_year="Year", y_mwh="MWh", y_cf="Capacity factor", y_hub="Hub wind (m/s)", y_lei="Revenue (lei)", y_avg="Average",
   a_title="Revenue at actual market prices (with the forecast logged each morning)", a_mon="Monthly summary", a_day="Daily",
   a_m="Month", a_d="Days", a_fc="Forecast (MWh)", a_opem="OPEM avg (lei/kWh)", a_on="OPEM net revenue (lei)", a_rn="ROPEX net revenue (lei)", a_df="ROPEX − OPEM (lei)", a_man="At manual price (lei)",
-  a_date="Date", a_note="Production is not metered; it is the forecast logged each morning before 09:30. Net revenue: trader fee ({s} EUR/MWh) deducted from the hourly price. ROPEX is not yet confirmed as the index the buyer actually uses.",
+  a_date="Date", a_note="Production is not metered; it is the forecast logged each morning before 09:30. Net revenue: trader fee (OPEM {o} lei/MWh, ROPEX {s} EUR/MWh) deducted from the hourly price. ROPEX is not yet confirmed as the index the buyer actually uses.",
   a_tot="Total",
   v_title="Assumptions and method",
   v=[("Turbine", "Vestas V90-2.0 MW, rotor 90 m, hub 105 m, elevation 176 m"),
@@ -99,7 +99,7 @@ L = {
      ("P90", "P50 − 1.282 × σ (σ = year-to-year standard deviation, {cov}%). σ/√10 for the 10-year P90"),
      ("Sales price", "Yellow cell on the Summary sheet (panel default 2.50 lei/kWh)"),
      ("Exchange rate", "BNM, latest rate in the BESS plan"),
-     ("Actuals", "OPEM PZU and OPCOM ROPEX_DAM_H hourly prices, trader fee {s} EUR/MWh"),
+     ("Actuals", "OPEM PZU and OPCOM ROPEX_DAM_H hourly prices, trader fee OPEM {o} lei/MWh, ROPEX {s} EUR/MWh"),
      ("Caveat", "Once meter data arrives the site factor will be calibrated and this report regenerated")]),
  "ro": dict(
   sheets=["Rezumat", "Lunar", "Ani", "Piață realizat", "Ipoteze"],
@@ -124,7 +124,7 @@ L = {
   y_title="Producția pe ani (aceeași turbină, vântul istoric)", y_year="An", y_mwh="MWh", y_cf="Factor de capacitate", y_hub="Vânt la butuc (m/s)", y_lei="Venit (lei)", y_avg="Media",
   a_title="Venit la prețurile reale ale pieței (cu prognoza înregistrată dimineața)", a_mon="Rezumat lunar", a_day="Zilnic",
   a_m="Luna", a_d="Zile", a_fc="Prognoză (MWh)", a_opem="OPEM medie (lei/kWh)", a_on="Venit net OPEM (lei)", a_rn="Venit net ROPEX (lei)", a_df="ROPEX − OPEM (lei)", a_man="La prețul manual (lei)",
-  a_date="Data", a_note="Producția nu e măsurată; e prognoza înregistrată în fiecare dimineață înainte de 09:30. Venit net: comisionul traderului ({s} EUR/MWh) scăzut din prețul orar. ROPEX nu e încă confirmat ca indicele folosit efectiv de cumpărător.",
+  a_date="Data", a_note="Producția nu e măsurată; e prognoza înregistrată în fiecare dimineață înainte de 09:30. Venit net: comisionul traderului (OPEM {o} lei/MWh, ROPEX {s} EUR/MWh) scăzut din prețul orar. ROPEX nu e încă confirmat ca indicele folosit efectiv de cumpărător.",
   a_tot="Total",
   v_title="Ipoteze și metodă",
   v=[("Turbină", "Vestas V90-2.0 MW, rotor 90 m, butuc 105 m, altitudine 176 m"),
@@ -136,7 +136,7 @@ L = {
      ("P90", "P50 − 1,282 × σ (σ = abaterea standard de la an la an, {cov}%). σ/√10 pentru P90 pe 10 ani"),
      ("Preț de vânzare", "Celula galbenă din foaia Rezumat (implicit în panou 2,50 lei/kWh)"),
      ("Curs", "BNM, ultimul curs din planul BESS"),
-     ("Realizat", "Prețurile orare OPEM PZU și OPCOM ROPEX_DAM_H, comision trader {s} EUR/MWh"),
+     ("Realizat", "Prețurile orare OPEM PZU și OPCOM ROPEX_DAM_H, comision trader OPEM {o} lei/MWh, ROPEX {s} EUR/MWh"),
      ("Avertisment", "Când vin datele contorului, coeficientul de amplasament va fi calibrat și raportul regenerat")]),
 }
 # Ondalık ayraç ve binlik ayırıcıyı Excel kendi dil ayarına göre gösterir; biçimler evrenseldir.
@@ -217,7 +217,7 @@ def jload(p, default=None):
 def market_days():
     """Arşiv bölümüyle aynı: geçmiş günler, kayıtlı tahmin × OPEM / ROPEX saatlik fiyatı, trader payı düşülmüş."""
     fx = eur_mdl(ROOT)
-    m = SPREAD_EUR * fx
+    m = spread_mdl()
     ropex = (jload("ropex.json", {}) or {}).get("days", {})
     today = datetime.now(ZoneInfo("Europe/Chisinau")).strftime("%Y-%m-%d")
     out = []
@@ -383,7 +383,7 @@ def build(lang, A, days, fx):
     # ---- 4. Gerçekleşen ----
     ws = s4
     ws["A1"] = t["a_title"]; ws["A1"].font = Font(bold=True, size=13, color=NAVY)
-    ws.merge_cells("A2:H2"); ws["A2"] = t["a_note"].format(s=f"{SPREAD_EUR:g}")
+    ws.merge_cells("A2:H2"); ws["A2"] = t["a_note"].format(s=f"{SPREAD_EUR:g}", o=f"{SPREAD_LEI:g}")
     ws["A2"].alignment = Alignment(wrap_text=True, vertical="top"); ws["A2"].font = Font(italic=True, color="555555")
     ws.row_dimensions[2].height = 45
     ws["A4"] = t["a_mon"]; ws["A4"].font = Font(bold=True, size=12)
@@ -436,7 +436,7 @@ def build(lang, A, days, fx):
     M = A["method"]
     fmtn = (lambda x, d: f"{x:.{d}f}") if lang == "en" else (lambda x, d: f"{x:.{d}f}".replace(".", ","))
     sub = dict(src=A["source"], site=fmtn(M["site"], 2), net=fmtn(M["net"] * 100, 0), pc=fmtn(M["profile_corr"], 3),
-               cov=fmtn(A["cov"] * 100, 1), s=f"{SPREAD_EUR:g}")
+               cov=fmtn(A["cov"] * 100, 1), s=f"{SPREAD_EUR:g}", o=f"{SPREAD_LEI:g}")
     for i, (k, v) in enumerate(t["v"], 3):
         cell(ws, i, 1, k, bold=True)
         c = cell(ws, i, 2, v.format(**sub)); c.alignment = Alignment(wrap_text=True, vertical="top")

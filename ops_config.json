@@ -38,11 +38,11 @@
       "source": "Alıcı sözlü bilgi, 16.12.2026",
       "note": "Alıcı 2027'de fiyatın büyük olasılıkla OPEM'e (Moldova PZU) bağlanacağını söyledi; formül ve indirim ek sözleşmeyle kesinleşecek. ROPEX karşılaştırma olarak kalır (margin.CONTRACT_END, index.html CT_END)"
     },
-    "spread_2027_eur": {
-      "value": 15.0,
-      "unit": "EUR/MWh",
+    "spread_2027_lei": {
+      "value": 180.0,
+      "unit": "lei/MWh",
       "status": "varsayim",
-      "source": "Kullanıcı kararı 16.12.2026 (038/03 ile aynı)",
+      "source": "Kullanıcı kararı 27.12.2026",
       "note": "2027 indirimi: OPEM − bu değer. Ek sözleşme gelince güncelle"
     },
     "fx_rule": {
