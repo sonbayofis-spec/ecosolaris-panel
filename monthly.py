@@ -50,7 +50,7 @@ T = {
   k=["Kalem", "Değer", "Açıklama"], r_prod="Üretim (MWh)", r_p50="Uzun dönem normali P50 (MWh, kayıtlı günlere oranlı)",
   r_p90="Kötü ay P90 (MWh, oranlı)", r_vs="Normale göre", r_days="Kayıtlı gün", r_act="Sayaç ölçümlü gün", r_opem="OPEM net gelir (lei)",
   r_ropex="ROPEX net gelir (lei)", r_man="Sabit fiyatla gelir (lei)", r_eur="OPEM net gelir (EUR)", r_down="Duruş (saat)", r_lost="Duruşta kaçan üretim (MWh)",
-  r_fx="EUR/MDL kuru", r_spread_o="OPEM trader payı (lei/MWh)", r_spread="ROPEX trader payı (EUR/MWh)", r_price="Sabit satış fiyatı (lei/kWh)",
+  r_fx="EUR/MDL kuru", r_spread="Trader payı (lei/MWh)", r_price="Sabit satış fiyatı (lei/kWh)",
   d=["Tarih", "Üretim (MWh)", "Kaynak", "OPEM ort. (lei/kWh)", "OPEM net gelir (lei)", "ROPEX net gelir (lei)", "Sabit fiyatla (lei)", "Duruş (saat)", "Dengesizlik riski (lei)"],
   fc="tahmin", act="sayaç", tot="Toplam",
   imb="Dengesizlik riski (tahmini, DEZ fiyatlarıyla): ≈ <b>{v} lei</b> maliyet{p}; sapmaların hepsi ters yönde olsaydı {m} lei",
@@ -78,7 +78,7 @@ T = {
   k=["Item", "Value", "Note"], r_prod="Output (MWh)", r_p50="Long-term normal P50 (MWh, scaled to recorded days)",
   r_p90="Poor month P90 (MWh, scaled)", r_vs="Versus normal", r_days="Recorded days", r_act="Metered days", r_opem="OPEM net income (lei)",
   r_ropex="ROPEX net income (lei)", r_man="Income at fixed price (lei)", r_eur="OPEM net income (EUR)", r_down="Downtime (hours)", r_lost="Output missed in downtime (MWh)",
-  r_fx="EUR/MDL rate", r_spread_o="OPEM trader margin (lei/MWh)", r_spread="ROPEX trader margin (EUR/MWh)", r_price="Fixed sale price (lei/kWh)",
+  r_fx="EUR/MDL rate", r_spread="Trader margin (lei/MWh)", r_price="Fixed sale price (lei/kWh)",
   d=["Date", "Output (MWh)", "Source", "OPEM avg (lei/kWh)", "OPEM net income (lei)", "ROPEX net income (lei)", "At fixed price (lei)", "Downtime (hours)", "Imbalance risk (lei)"],
   fc="forecast", act="meter", tot="Total",
   imb="Imbalance risk (estimated, DEZ prices): ≈ <b>{v} lei</b> cost{p}; {m} lei if every deviation went the wrong way",
@@ -106,7 +106,7 @@ T = {
   k=["Element", "Valoare", "Notă"], r_prod="Producție (MWh)", r_p50="Normala P50 (MWh, raportată la zilele înregistrate)",
   r_p90="Lună slabă P90 (MWh, raportat)", r_vs="Față de normală", r_days="Zile înregistrate", r_act="Zile cu contor", r_opem="Venit net OPEM (lei)",
   r_ropex="Venit net ROPEX (lei)", r_man="Venit la preț fix (lei)", r_eur="Venit net OPEM (EUR)", r_down="Opriri (ore)", r_lost="Producție pierdută în opriri (MWh)",
-  r_fx="Curs EUR/MDL", r_spread_o="Marja traderului OPEM (lei/MWh)", r_spread="Marja traderului ROPEX (EUR/MWh)", r_price="Preț fix de vânzare (lei/kWh)",
+  r_fx="Curs EUR/MDL", r_spread="Marja traderului (lei/MWh)", r_price="Preț fix de vânzare (lei/kWh)",
   d=["Data", "Producție (MWh)", "Sursa", "OPEM medie (lei/kWh)", "Venit net OPEM (lei)", "Venit net ROPEX (lei)", "La preț fix (lei)", "Opriri (ore)", "Risc dezechilibru (lei)"],
   fc="prognoză", act="contor", tot="Total",
   imb="Risc de dezechilibru (estimat, prețuri DEZ): ≈ <b>{v} lei</b> cost{p}; {m} lei dacă toate abaterile ar fi în sens nefavorabil",
@@ -165,9 +165,9 @@ def compute(month, price, root=None):
     if root:
         ROOT = root
     import mdtime, tracking
-    from margin import SPREAD_EUR, eur_mdl, spread_mdl
+    from margin import eur_mdl, spread_mdl
     fx = eur_mdl(ROOT)
-    m_lei = spread_mdl()  # OPEM'den düşülen pay, lei/MWh
+    m_lei = spread_mdl()  # OPEM ve ROPEX'ten düşülen pay, lei/MWh
     y, mo = map(int, month.split("-"))
     ndays = calendar.monthrange(y, mo)[1]
     actual, _, _ = tracking.read_meter(os.path.join(ROOT, "actual.csv"), os.path.join(ROOT, "data", "meter"))
@@ -214,7 +214,7 @@ def compute(month, price, root=None):
                 if hrs:
                     row.update(imb_mwh=round(e, 3), imb_lei=round(x), imb_max_lei=round(w), imb_h=hrs, imb_src="est")
         if r and len(r) == n and all(v is not None for v in r):
-            row["ropex_lei"] = round(sum(e * (rr - SPREAD_EUR) * fx for e, rr in zip(mwh, r)), 0)
+            row["ropex_lei"] = round(sum(e * (rr * fx - m_lei) for e, rr in zip(mwh, r)), 0)
             row["ropex_avg"] = round(row["ropex_lei"] / (row["mwh"] * 1000), 4) if row["mwh"] > 0 else None
         days.append(row)
     A = jload("annual.json") or {}
@@ -224,7 +224,7 @@ def compute(month, price, root=None):
     mwh = round(sum(x["mwh"] for x in days), 3)
     out = {"month": month, "updated": datetime.now(TZ).strftime("%Y-%m-%dT%H:%M"), "days_in_month": ndays, "days": n,
            "metered_days": sum(1 for x in days if x["src"] == "act"), "mwh": mwh, "price_lei": price,
-           "fx": fx, "spread_eur": SPREAD_EUR, "spread_lei": m_lei, "fixed_lei": tot("fixed_lei"), "opem_lei": tot("opem_lei"), "ropex_lei": tot("ropex_lei"),
+           "fx": fx, "spread_lei": m_lei, "fixed_lei": tot("fixed_lei"), "opem_lei": tot("opem_lei"), "ropex_lei": tot("ropex_lei"),
            "opem_days": sum(1 for x in days if x["opem_lei"] is not None), "ropex_days": sum(1 for x in days if x["ropex_lei"] is not None),
            "p50": round(mon["p50"] * n / ndays, 1) if mon and n else None, "p90": round(mon["p90"] * n / ndays, 1) if mon and n else None,
            "downtime": {"events": len(events), "hours": sum(1 for d, _ in down if d.startswith(month)),
@@ -326,7 +326,7 @@ def xlsx(S, lang, path):
             (x["r_imb_mwh"], im.get("est_mwh"), "#,##0.0", x["n_imb_mwh"]), (x["r_imb_act"], im.get("act_lei"), "#,##0", x["n_imb_act"]),
             (x["r_imb_days"], f'{im.get("days", 0)}/{S["days"]}', None, ""),
             (x["r_down"], S["downtime"]["hours"], "#,##0.0", ""), (x["r_lost"], S["downtime"]["lost_mwh"], "#,##0.0", ""),
-            (x["r_price"], S["price_lei"], "0.00", ""), (x["r_fx"], S["fx"], "0.0000", ""), (x["r_spread_o"], S.get("spread_lei"), "0", ""), (x["r_spread"], S["spread_eur"], "0.0", "")]
+            (x["r_price"], S["price_lei"], "0.00", ""), (x["r_fx"], S["fx"], "0.0000", ""), (x["r_spread"], S["spread_lei"], "0", "")]
     for k, v, nf, note in rows:
         ws.append([k, v, note])
         if nf:

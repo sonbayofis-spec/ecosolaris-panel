@@ -26,8 +26,8 @@ class RopexTodayTest(unittest.TestCase):
             write(d, {"2026-10-28": [100.0] * 24})
             r = tr.ropex_today(self.h, NOW, d)
         self.assertIsNotNone(r)
-        # ortalama lei/kWh = (100 - 15 EUR/MWh) * kur / 1000
-        self.assertAlmostEqual(r["ropex_avg"], (100 - margin.SPREAD_EUR) * margin.eur_mdl() / 1000, places=6)
+        # ortalama lei/kWh = (100 EUR × kur − 180 lei) / 1000
+        self.assertAlmostEqual(r["ropex_avg"], (100 * margin.eur_mdl() - margin.SPREAD_LEI) / 1000, places=6)
         self.assertGreater(r["ropex_lei"], 0)
 
     def test_missing_day_or_short_day_is_skipped(self):

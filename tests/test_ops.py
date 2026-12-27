@@ -131,11 +131,11 @@ class TestContractPrice2027(unittest.TestCase):
         from unittest import mock
         op, rx, rate = [2000.0] * 24, [100.0] * 24, 20.0
         with mock.patch.object(ops, "opem", return_value=op), mock.patch.object(ops.ropex, "local_day", return_value=rx):
-            cp26, r26 = ops.contract_price("2026-12-31", rate, 15.0)
-            cp27, r27 = ops.contract_price("2027-01-01", rate, 15.0)
+            cp26, r26 = ops.contract_price("2026-12-31", rate, 180.0)
+            cp27, r27 = ops.contract_price("2027-01-01", rate, 180.0)
         self.assertEqual(ops.contract_index("2026-12-31"), "ropex")
         self.assertEqual(ops.contract_index("2027-01-01"), "opem")
-        self.assertAlmostEqual(cp26[0], (100 - 15) * rate)
+        self.assertAlmostEqual(cp26[0], 100 * rate - 180)
         self.assertAlmostEqual(cp27[0], 2000 - 180)
         self.assertEqual(r27, rx)   # ROPEX karşılaştırma için yine döner
 
