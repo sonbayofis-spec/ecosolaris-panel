@@ -11,8 +11,8 @@
     "kind": "age_days",
     "max": 2
    },
-   "last": "2026-12-31T05",
-   "hours": 1629,
+   "last": "2026-12-31T11",
+   "hours": 1635,
    "updated": "2026-12-31T06:30",
    "file": "data/dez"
   },
@@ -27,8 +27,8 @@
     "kind": "age_days",
     "max": 2
    },
-   "last": "2026-12-31T05",
-   "hours": 1629,
+   "last": "2026-12-31T11",
+   "hours": 1635,
    "updated": "2026-12-31T06:30",
    "file": "data/dez"
   },
